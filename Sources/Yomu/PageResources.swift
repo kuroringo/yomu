@@ -1,5 +1,6 @@
 import UniformTypeIdentifiers
 import WebKit
+import YomuCore
 
 /// Serves the page (yomu://app/…) and local images (yomu://file/…) to the web
 /// view, which has no other access to the disk.
@@ -11,10 +12,15 @@ final class PageResources: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         let url = task.request.url!
         if url == Self.page { return respond(to: task, with: Data(Self.html.utf8), type: "text/html") }
+        let isImage = url.host == "file"
+        let source = switch url.host {
+        case "file": URL(fileURLWithPath: url.path)
+        case "app": containedFile(url.path, in: Bundle.main.resourceURL!.appendingPathComponent("web"))
+        default: nil as URL?
+        }
+        guard let file = source else { return task.didFailWithError(URLError(.noPermissionsToReadFile)) }
         let id = ObjectIdentifier(task)
         running.insert(id)
-        let isImage = url.host == "file"
-        let file = isImage ? URL(fileURLWithPath: url.path) : Bundle.main.resourceURL!.appendingPathComponent("web" + url.standardized.path)
         Task {
             let result = await Task.detached { () -> (Data, String)? in
                 guard let type = UTType(filenameExtension: file.pathExtension), !isImage || type.conforms(to: .image),

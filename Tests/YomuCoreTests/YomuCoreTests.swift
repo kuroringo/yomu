@@ -104,3 +104,22 @@ import Testing
         #expect(WindowPlacement(dictionary: p.dictionary) == p)
     }
 }
+
+@Suite struct ContainedFileTests {
+    let web = URL(fileURLWithPath: "/App/Resources/web")
+
+    @Test func filesInside() {
+        #expect(containedFile("/yomu.js", in: web)?.path == "/App/Resources/web/yomu.js")
+        #expect(containedFile("/fonts/a.woff2", in: web)?.path == "/App/Resources/web/fonts/a.woff2")
+    }
+
+    @Test func pathsLeadingOut() {
+        for address in ["yomu://app/../config", "yomu://app/%2e%2e/config", "yomu://app/fonts/%2E%2E/%2E%2E/%2E%2E/x", "yomu://app/..%2fweb-other/x", "yomu://app/"] {
+            let path = URL(string: address)!.path
+            let file = containedFile(path, in: web)
+            #expect(file == nil || file!.path.hasPrefix("/App/Resources/web/"), "\(address)")
+        }
+        #expect(containedFile("/../config", in: web) == nil)
+        #expect(containedFile("/../web-other/x", in: web) == nil)
+    }
+}
