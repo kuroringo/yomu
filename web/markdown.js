@@ -46,6 +46,31 @@ md.renderer.rules.softbreak = (tokens, i) => {
   return CJK.test(a) && CJK.test(b) ? "" : "\n";
 };
 
+// GitHub alerts: a quote whose first line is only "[!NOTE]" or the like.
+const ALERTS = { NOTE: "補足", TIP: "ヒント", IMPORTANT: "重要", WARNING: "注意", CAUTION: "警告" };
+md.core.ruler.after("block", "alerts", (state) => {
+  const { tokens, Token } = state;
+  for (let i = 0; i < tokens.length - 3; i++) {
+    if (tokens[i].type !== "blockquote_open" || tokens[i + 1].type !== "paragraph_open") continue;
+    const inline = tokens[i + 2];
+    const m = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(?:\n|$)/i.exec(inline.content);
+    if (!m) continue;
+    const kind = m[1].toUpperCase();
+    inline.content = inline.content.slice(m[0].length);
+    // Nothing else in the paragraph, and nothing after it: GitHub shows a plain quote.
+    if (!inline.content && tokens[i + 4].type === "blockquote_close") { inline.content = m[0].trim(); continue; }
+    tokens[i].attrJoin("class", `alert ${kind.toLowerCase()}`);
+    const open = new Token("paragraph_open", "p", 1);
+    open.attrSet("class", "alert-title");
+    const title = new Token("inline", "", 0);
+    title.content = ALERTS[kind];
+    title.children = [];
+    const close = new Token("paragraph_close", "p", -1);
+    open.block = title.block = close.block = true;
+    tokens.splice(i + 1, inline.content ? 0 : 3, open, title, close);
+  }
+});
+
 // Remember source lines: used to keep the reading position across reloads.
 md.core.ruler.push("source_lines", (state) => {
   for (const t of state.tokens) {

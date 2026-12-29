@@ -43,3 +43,14 @@ test("dollar signs and brackets in prose are not math", () => {
 });
 test("TeX is not touched by Markdown", () => assert.deepEqual(math("$a_1 * b_2 * c$ と $x_{i}^{*}$"), ["a_1 * b_2 * c", "x_{i}^{*}"]));
 test("mermaid is kept for drawing", () => has("```mermaid\ngraph TD; A-->B\n```", '<pre class="diagram" data-line="0"><code>graph TD; A--&gt;B'));
+
+test("GitHub alerts", () => {
+  has("> [!NOTE]\n> 本文", '<blockquote class="alert note" data-line="0">');
+  has("> [!NOTE]\n> 本文", '<p class="alert-title">補足</p>\n<p data-line="0">本文</p>');
+  has("> [!warning]\n>\n> - 項目", '<p class="alert-title">注意</p>\n<ul');
+  has("- a\n\n  > [!CAUTION]\n  > **b**", "<strong>b</strong>");
+});
+test("other quotes stay quotes", () => {
+  for (const s of ["> 引用", "> [!NOTE] 同じ行に続く", "> [!OTHER]\n> x", "> 文\n> [!NOTE]", "> [!NOTE]"]) lacks(s, "alert");
+  has("> [!NOTE]", "[!NOTE]");
+});

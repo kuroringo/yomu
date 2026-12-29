@@ -68,13 +68,20 @@ li::marker { color: var(--cyan); }
 
 blockquote { padding-left: 1.1em; border-left: 3px solid var(--blue); color: color-mix(in srgb, var(--fg) 82%, var(--bg)); }
 blockquote > :last-child { margin-bottom: 0; }
+.alert { --accent: var(--blue); padding: .75em 1.1em; border-left-color: var(--accent); border-radius: 0 6px 6px 0; background: color-mix(in srgb, var(--accent) 9%, var(--bg)); color: inherit; }
+.alert.tip { --accent: var(--green); }
+.alert.important { --accent: var(--magenta); }
+.alert.warning { --accent: var(--yellow); }
+.alert.caution { --accent: var(--red); }
+.alert-title { margin-bottom: .3em; color: var(--accent); font-weight: 700; }
 hr { border: 0; border-top: 1px solid var(--rule); margin: 2.2em 0; }
 
 code, pre, kbd { font-family: var(--code-font); text-autospace: no-autospace; }
 code { padding: .12em .35em; border-radius: 4px; background: var(--surface); font-size: .95em; }
 kbd { padding: .1em .4em; border: 1px solid var(--rule); border-radius: 4px; font-size: .88em; }
 pre { padding: .85em 1.1em; border-radius: 6px; background: var(--surface); overflow-x: auto; line-height: var(--leading); font-size: .95em; }
-pre code { padding: 0; background: none; font-size: 1em; overflow-wrap: normal; }
+.alert code, .alert pre { background: color-mix(in srgb, var(--fg) 11%, transparent); }
+pre code, .alert pre code { padding: 0; background: none; font-size: 1em; overflow-wrap: normal; }
 
 .table { overflow-x: auto; }
 table { border-collapse: collapse; line-height: 1.4; }

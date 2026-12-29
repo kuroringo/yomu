@@ -38,6 +38,10 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate, WKNavi
         window.delegate = self
         web.navigationDelegate = self
         web.allowsMagnification = false
+        // WebKit drops the picture of a window that stays out of sight and draws
+        // it again when it returns. Until then show the theme's background, not
+        // the system's gray or white.
+        web.setValue(false, forKey: "drawsBackground")
         if #available(macOS 13.3, *) { web.isInspectable = false }
 
         NotificationCenter.default.addObserver(self, selector: #selector(applySettings), name: Settings.didChange, object: nil)
