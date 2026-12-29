@@ -110,4 +110,4 @@ swift scripts/make-icon.swift  # アイコンを描き直す
 
 ## ライセンス
 
-[MIT License](LICENSE)。同梱しているほかの方のソフトウェアと配色の著作権表示は、[THIRD-PARTY-NOTICES.txt](Resources/THIRD-PARTY-NOTICES.txt) にあります。アイコンの文字には BIZ UD明朝（SIL Open Font License）を使っています。
+[MIT License](LICENSE)。同梱しているほかの方のソフトウェアと配色の著作権表示は、[THIRD-PARTY-NOTICES.txt](Resources/THIRD-PARTY-NOTICES.txt) にあります。
