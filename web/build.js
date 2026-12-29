@@ -34,10 +34,13 @@ const missing = [];
 for (const name of [...names].sort()) {
   const dir = `node_modules/${name}/`;
   const { version, license } = JSON.parse(readFileSync(dir + "package.json", "utf8"));
-  const file = readdirSync(dir).filter((f) => /^licen[sc]e/i.test(f)).sort()[0];
-  if (!file) missing.push(`${name} (${license})`);
-  add(`${name} ${version} (${license})`, file ? readFileSync(dir + file, "utf8") : `Licensed under ${license}.`);
+  // Some packages list code they took from others in a separate notices file.
+  const files = readdirSync(dir).filter((f) => /^(licen[sc]e|copying|notice|third.?party)/i.test(f)).sort();
+  if (!files.some((f) => /^(licen[sc]e|copying)/i.test(f))) missing.push(`${name} (${license})`);
+  const texts = files.map((f) => readFileSync(dir + f, "utf8").trim());
+  add(`${name} ${version} (${license})`, texts.join("\n\n") || `Licensed under ${license}.`);
 }
+add("KaTeX fonts (web/fonts)", readFileSync("../licenses/KaTeX-fonts.txt", "utf8"));
 add("Iceberg color scheme (themes/Iceberg Dark, themes/Iceberg Light)", readFileSync("../licenses/iceberg.vim.txt", "utf8"));
 add("iTerm2-Color-Schemes (theme file format of the above)", readFileSync("../licenses/iTerm2-Color-Schemes.txt", "utf8"));
 writeFileSync("../Resources/THIRD-PARTY-NOTICES.txt", text);

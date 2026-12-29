@@ -129,7 +129,7 @@ scripts/build.sh --install     # ビルドして /Applications に入れる
 ```sh
 scripts/build.sh               # テスト、ビルド、署名 → build/Yomu.app
 swift scripts/make-icon.swift  # アイコンを描き直す
-scripts/release.sh             # 配布版を作り、Apple の公証を受ける
+TEAM_ID=… scripts/release.sh   # 配布版を作り、Apple の公証を受ける（Apple Developer Program のチーム ID が要る）
 ```
 
 `web/` を直すときだけ Node.js が要ります。最初に `web/` で `npm ci --ignore-scripts` を実行しておくと、`scripts/build.sh` が作り直します。署名には、キーチェーンにある Developer ID を使います。なければ、その Mac だけで動く簡易な署名になります。
