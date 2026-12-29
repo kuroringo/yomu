@@ -135,6 +135,8 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate, WKNavi
             fragment = nil
         case "edit":
             if let editor = Editor.configured { Editor.open(url, line: (body["line"] as? Int ?? 0) + 1, with: editor) }
+        case "quit":
+            NSApp.terminate(nil)
         case "position":
             ReadingPositions[url.path] = body["position"] as? [String: Double]
         case "link":

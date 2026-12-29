@@ -298,6 +298,13 @@ findInput.addEventListener("keydown", (e) => {
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !e.isComposing && e.keyCode !== 229 && !findBar.hidden) { e.preventDefault(); closeFind(); }
 });
+// q quits, as in less. Handled here and not in the menu, because in the find
+// field it is a letter like any other.
+window.addEventListener("keydown", (e) => {
+  if (e.key !== "q" || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.target === findInput) return;
+  e.preventDefault();
+  post({ type: "quit" });
+});
 
 // ---- Called from Swift ----
 
