@@ -1,0 +1,19 @@
+{
+  "name": "yomu-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --format=iife --target=safari18 --legal-comments=eof --outfile=../Resources/web/yomu.js"
+  },
+  "dependencies": {
+    "dompurify": "3.5.2",
+    "highlight.js": "11.13.0",
+    "markdown-it": "15.2.2",
+    "markdown-it-cjk-friendly": "3.0.0",
+    "markdown-it-footnote": "4.2.0",
+    "markdown-it-task-lists": "2.1.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

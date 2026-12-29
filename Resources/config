@@ -1,0 +1,41 @@
+# Yomu の設定。書き方と項目名は Ghostty と同じです。保存するとすぐ反映されます。
+# 使う行の先頭の「# 」を外してください。値を空にすると初期値に戻ります。
+# 説明は、このように行を分けて書きます（行の途中には書けません）。
+
+# 書体。複数行書くと、上から順に使えるものを使います。
+# font-family = UDEV Gothic NF
+
+# コードだけ別の書体にするとき。
+# font-family-code = UDEV Gothic NF
+
+# font-size = 18
+
+# 文字を少し太らせる。
+# font-thicken = false
+
+# 行の高さ。書体本来の高さに足す割合。
+# adjust-cell-height = 40%
+
+# 本文の幅。
+# content-width = 840
+
+# 配色。Ghostty のテーマ名がそのまま使えます（一覧: ghostty +list-themes）。
+# 自作のテーマは ~/.config/yomu/themes/ に置きます。
+# theme = light:Iceberg Light,dark:Iceberg Dark
+
+# テーマの色を一部だけ変えるとき。palette は 1赤 2緑 3黄 4青 5紫 6水色。
+# background = #161821
+# foreground = #c6c8d1
+# palette = 4=#84a0c6
+
+# ウインドウ。always は前回の大きさ・位置・最大化で開き、never は下の指定で開きます。
+# window-save-state = always
+
+# 開くときの大きさ。Ghostty と違い、文字数ではなくポイントです。
+# window-width = 1200
+# window-height = 800
+# maximize = false
+# fullscreen = false
+
+# Web 上の画像を読み込む。読み込むと、開いたことが相手に伝わります。
+# remote-images = false
