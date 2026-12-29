@@ -53,15 +53,12 @@ AI を使うようになって、Markdown で文章をやり取りすること�
 
 ## 入れ方
 
-配布用のアプリは、まだ用意していません。自分でビルドします。必要なものは macOS 15 以降と Xcode です（動作を確かめたのは、macOS 27 の Apple Silicon だけです）。
+1. [Releases](https://github.com/kuroringo/yomu/releases) から zip をダウンロードして展開し、`Yomu.app` を「アプリケーション」フォルダに入れます。
+2. `.md` ファイルをウインドウにドロップするか、⌘O で開きます。
 
-```sh
-git clone https://github.com/kuroringo/yomu.git
-cd yomu
-scripts/build.sh --install
-```
+macOS 15 以降で動くように作っています。Apple Silicon と Intel の両方に対応します。ただし、動作を確かめたのは macOS 27 の Apple Silicon だけです。
 
-`/Applications/Yomu.app` に入ります。`.md` をいつも Yomu で開くには、Finder で `.md` を選んで ⌘I を押し、「このアプリケーションで開く」で Yomu を選んで「すべてを変更」を押します。
+`.md` をいつも Yomu で開くには、Finder で `.md` を選んで ⌘I を押し、「このアプリケーションで開く」で Yomu を選んで「すべてを変更」を押します。
 
 ## 設定
 
@@ -120,9 +117,18 @@ Yomu は、開いた文書を信用しない前提で扱います。
 | `web/math-syntax.js`、`web/math.js`、`web/diagram.js` | 数式の見分けと描画（KaTeX）、図の描画（Mermaid） |
 | `Resources/web/` | HTML と CSS。`.js`、`katex.css`、`fonts/` は `web/` からの生成物なので、直接は直さない |
 
+自分でビルドするには、Xcode が要ります。
+
+```sh
+git clone https://github.com/kuroringo/yomu.git
+cd yomu
+scripts/build.sh --install     # ビルドして /Applications に入れる
+```
+
 ```sh
 scripts/build.sh               # テスト、ビルド、署名 → build/Yomu.app
 swift scripts/make-icon.swift  # アイコンを描き直す
+scripts/release.sh             # 配布版を作り、Apple の公証を受ける
 ```
 
 `web/` を直すときだけ Node.js が要ります。最初に `web/` で `npm ci --ignore-scripts` を実行しておくと、`scripts/build.sh` が作り直します。署名には、キーチェーンにある Developer ID を使います。なければ、その Mac だけで動く簡易な署名になります。
