@@ -8,7 +8,7 @@ Markdown を読むだけの、Mac 用アプリ
 
 ![Yomu で Markdown の文書を開いたところ](docs/screenshot.png)
 
-*English: Yomu ("to read") is a read-only Markdown viewer for macOS, tuned for Japanese text. Since I started working with AI, more and more of what I read and write is Markdown. I looked for a simple viewer just for reading, but most came with editing, exporting and more, and I did not find the bare minimum I was after. So I made Yomu, aiming for a tool as simple as Vim or Ghostty: one text file for settings, and nothing on screen but the text. It cares about three things: reading in the font and colors you like, reopening the same window where you left off, and refreshing when the file changes. There is no editor. The settings file uses Ghostty's syntax, key names and themes. The interface is in Japanese. [MIT License](LICENSE).*
+*English: Yomu ("to read") is a read-only Markdown viewer for macOS, tuned for Japanese text. Since I started working with AI, more and more of what I read and write is Markdown. I looked for a simple viewer just for reading, but most came with editing, exporting and more, and I did not find the bare minimum I was after. So I made Yomu, aiming for a tool as simple as Vim or Ghostty: one text file for settings, and nothing on screen but the text. It cares about three things: reading in the font and colors you like, reopening the same window where you left off, and refreshing when the file changes. Math and Mermaid diagrams work offline. There is no editor. The settings file uses Ghostty's syntax, key names and themes. The interface is in Japanese. [MIT License](LICENSE).*
 
 ## 作った理由
 
@@ -31,6 +31,7 @@ AI を使うようになって、Markdown で文章をやり取りすること�
 ## できること
 
 - Markdown（GitHub 形式）を表示する。表、チェックリスト、脚注、コードの色分け、手元の画像と SVG に対応
+- 数式（`$…$`、`$$…$$`、`\(…\)`、`\[…\]`）と Mermaid の図を表示する。通信はせず、文書にあるときだけ部品を読み込む
 - 前回の大きさ・位置・最大化・全画面のまま開く
 - ファイルごとに、前回読んでいた位置から開く
 - ファイルが保存されたら、読んでいる位置を保ったまま表示を更新する
@@ -45,7 +46,7 @@ AI を使うようになって、Markdown で文章をやり取りすること�
 
 二つ目以降のファイルはタブで開きます。
 
-数式、Mermaid、GitHub の `> [!NOTE]`、Obsidian の `[[リンク]]` には対応していません。
+GitHub の `> [!NOTE]` と、Obsidian 独自の書き方（`[[リンク]]` など）には対応していません。
 
 ## 入れ方
 
@@ -112,7 +113,8 @@ Yomu は、開いた文書を信用しない前提で扱います。
 | `Sources/YomuCore/` | 設定・配色・ウインドウ配置の計算。画面に依存せず、テストがある |
 | `web/markdown.js` | Markdown から HTML への変換 |
 | `web/main.js` | 表示側。無害化、読書位置、リンク、検索 |
-| `Resources/web/yomu.js` | `web/` を束ねた生成物。直接は直さない |
+| `web/math-syntax.js`、`web/math.js`、`web/diagram.js` | 数式の見分けと描画（KaTeX）、図の描画（Mermaid） |
+| `Resources/web/` | HTML と CSS。`.js`、`katex.css`、`fonts/` は `web/` からの生成物なので、直接は直さない |
 
 ```sh
 scripts/build.sh               # テスト、ビルド、署名 → build/Yomu.app

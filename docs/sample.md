@@ -30,6 +30,18 @@ Yomu は、Markdown を**読むだけ**のアプリです。書くのは使い�
 func open(_ url: URL) -> Bool { tabs.append(url); return true }
 ```
 
+数式も図も表示します。$E = mc^2$ のように文中にも書けます。
+
+$$
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+$$
+
+```mermaid
+flowchart LR
+  A[書く] --> B[保存する] --> C[読む]
+  C -- 直したいとき --> A
+```
+
 <details><summary>そのほかの書き方</summary>
 
 <kbd>⌘</kbd> <kbd>F</kbd> で検索、<mark>印</mark>、脚注[^1]。

@@ -38,6 +38,81 @@ function render({ text, directory, position }) {
   article.replaceChildren(fragment);
   if (!findBar.hidden) search(false);
   hold(anchor);
+  drawMath();
+  drawDiagrams();
+}
+
+// ---- Math and diagrams ----
+
+// Both libraries are large, so each is loaded the first time it is needed.
+const loading = {};
+function load(file) {
+  return (loading[file] ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = `yomu://app/${file}`;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  }));
+}
+
+async function drawMath() {
+  const elements = article.querySelectorAll(".math");
+  if (!elements.length) return;
+  if (!loading["math.js"]) {
+    const sheet = document.createElement("link");
+    sheet.rel = "stylesheet";
+    sheet.href = "yomu://app/katex.css";
+    document.head.append(sheet);
+  }
+  await load("math.js");
+  for (const element of elements) window.renderMath(element);
+  await document.fonts.ready;
+  scrollToPosition(held);
+}
+
+const drawn = new Map();
+async function drawDiagrams() {
+  const blocks = [...article.querySelectorAll(".diagram")];
+  if (!blocks.length) return;
+  await load("diagram.js");
+  const style = getComputedStyle(root);
+  const probe = document.createElement("span");
+  article.append(probe);
+  // Mermaid calculates with colors, so mixed ones must be turned into #rrggbb.
+  const canvas = document.createElement("canvas").getContext("2d");
+  const color = (value) => {
+    probe.style.color = value;
+    canvas.fillStyle = getComputedStyle(probe).color;
+    canvas.fillRect(0, 0, 1, 1);
+    return "#" + [...canvas.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((n) => n.toString(16).padStart(2, "0")).join("");
+  };
+  const names = ["bg", "fg", "muted", "surface", "rule", "red", "green", "yellow", "blue", "magenta", "cyan"];
+  const colors = Object.fromEntries(names.map((name) => [name, color(`var(--${name})`)]));
+  colors.surface2 = color("color-mix(in srgb, var(--fg) 13%, var(--bg))");
+  colors.series = [colors.blue, colors.green, colors.yellow, colors.magenta, colors.cyan, colors.red];
+  colors.dark = style.colorScheme === "dark";
+  probe.remove();
+
+  const font = style.getPropertyValue("--font");
+  const size = Math.round(parseFloat(style.fontSize) * 0.85);
+  for (const block of blocks) {
+    const source = (block.source ??= block.textContent);
+    const key = JSON.stringify([source, colors, font, size]);
+    try {
+      if (!drawn.has(key)) drawn.set(key, await window.renderDiagram(source, colors, font, size));
+      const figure = document.createElement("div");
+      figure.className = "diagram drawn";
+      figure.dataset.line = block.dataset.line;
+      figure.source = source;
+      figure.innerHTML = drawn.get(key);
+      block.replaceWith(figure);
+    } catch (error) {
+      block.title = String(error.message ?? error);
+      block.classList.add("failed");
+    }
+  }
+  scrollToPosition(held);
 }
 
 // ---- Reading position ----
@@ -133,6 +208,8 @@ function findRanges(query) {
   const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
+    // KaTeX keeps a hidden second copy of each formula; diagrams carry CSS.
+    if (node.parentElement.closest(".katex-mathml, style")) continue;
     const owner = node.parentElement.closest(BLOCK);
     if (owner !== block) { flush(); block = owner; }
     nodes.push({ node, start: text.length });
@@ -192,8 +269,10 @@ window.yomu = {
   render,
   style(css) {
     const anchor = held ?? currentPosition();
+    if (vars.textContent === css) return;
     vars.textContent = css;
-    scrollToPosition(anchor);
+    hold(anchor);
+    drawDiagrams();
   },
   notice(text) {
     notice.textContent = text;

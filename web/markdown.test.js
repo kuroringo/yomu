@@ -25,3 +25,21 @@ test("task list, table, footnote, code", () => {
   has("a[^1]\n\n[^1]: note", "footnote-ref");
   has("```python\ndef f(): pass\n```", "hljs-keyword");
 });
+
+const math = (source) => (toHtml(source).match(/data-tex="[^"]*"/g) ?? []).map((m) => m.slice(10, -1));
+test("math in every common notation", () => {
+  assert.deepEqual(math("式 $E = mc^2$ と \\(a_1\\) です"), ["E = mc^2", "a_1"]);
+  assert.deepEqual(math("$$\nx^2\n+ 1\n$$"), ["x^2\n+ 1"]);
+  assert.deepEqual(math("\\[\n\\frac{a}{b}\n\\]"), ["\\frac{a}{b}"]);
+  assert.deepEqual(math("```math\nx\n```"), ["x"]);
+  assert.deepEqual(math("- 項目\n\n  $$x=1$$"), ["x=1"]);
+  assert.deepEqual(math("速さは $v = \\frac{\\text{距離}}{t}$。"), ["v = \\frac{\\text{距離}}{t}"]);
+});
+test("dollar signs and brackets in prose are not math", () => {
+  for (const s of ["100$と200$", "$100と$200", "$5 と $6", "$HOMEと$PATH", "`$a$`", "\\[1\\] と \\[注\\]", "\\(1\\)", "$\\$ だけ", "cost $5-$10"]) {
+    assert.deepEqual(math(s), [], s);
+  }
+  has("\\[1\\]", "[1]");
+});
+test("TeX is not touched by Markdown", () => assert.deepEqual(math("$a_1 * b_2 * c$ と $x_{i}^{*}$"), ["a_1 * b_2 * c", "x_{i}^{*}"]));
+test("mermaid is kept for drawing", () => has("```mermaid\ngraph TD; A-->B\n```", '<pre class="diagram" data-line="0"><code>graph TD; A--&gt;B'));

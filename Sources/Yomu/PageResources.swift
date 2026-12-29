@@ -14,7 +14,7 @@ final class PageResources: NSObject, WKURLSchemeHandler {
         let id = ObjectIdentifier(task)
         running.insert(id)
         let isImage = url.host == "file"
-        let file = isImage ? URL(fileURLWithPath: url.path) : Bundle.main.resourceURL!.appendingPathComponent("web/" + url.lastPathComponent)
+        let file = isImage ? URL(fileURLWithPath: url.path) : Bundle.main.resourceURL!.appendingPathComponent("web" + url.standardized.path)
         Task {
             let result = await Task.detached { () -> (Data, String)? in
                 guard let type = UTType(filenameExtension: file.pathExtension), !isImage || type.conforms(to: .image),

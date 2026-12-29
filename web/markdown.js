@@ -4,6 +4,7 @@ import taskLists from "markdown-it-task-lists";
 import footnote from "markdown-it-footnote";
 import cjkFriendly from "markdown-it-cjk-friendly";
 import hljs from "highlight.js/lib/common";
+import { mathSyntax } from "./math-syntax.js";
 
 const CJK = /[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uff60\uffe0-\uffe6]/;
 
@@ -15,7 +16,7 @@ const md = new MarkdownIt({
     return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
   },
 });
-md.use(cjkFriendly).use(taskLists).use(footnote);
+md.use(cjkFriendly).use(taskLists).use(footnote).use(mathSyntax);
 
 // "README.md" must not become a link (.md is a real top-level domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });

@@ -84,6 +84,13 @@ th { background: var(--surface); font-weight: 700; white-space: nowrap; }
 img { max-width: 100%; height: auto; vertical-align: middle; }
 .missing-image { padding: .1em .5em; border: 1px dashed var(--rule); border-radius: 4px; color: var(--muted); font-size: .85em; }
 
+.math.display { display: block; margin: 1.1em 0; overflow-x: auto; overflow-y: hidden; text-align: center; }
+.katex { font-size: 1.12em; text-autospace: no-autospace; line-height: 1.2; }
+.katex-display { margin: 0; }
+.diagram.drawn { margin: 0 0 1.2em; overflow-x: auto; text-align: center; line-height: 1.4; overflow-wrap: normal; text-autospace: no-autospace; }
+.diagram.drawn svg { max-width: 100%; height: auto; }
+.diagram.failed::before { content: "図として読めない書き方です"; display: block; margin-bottom: .5em; color: var(--yellow); font: .85em var(--font); }
+
 details > summary { cursor: default; color: var(--muted); }
 .front-matter { font-size: .8em; }
 .front-matter + * { margin-top: 0; }
