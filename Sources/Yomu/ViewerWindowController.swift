@@ -128,7 +128,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate, WKNavi
             if resources.allowsRemoteImages != Settings.shared.config.remoteImages { return loadPage() }
             ready = true
             call("style", Settings.shared.css)
-            if crashes.count > 2 { return call("notice", "この文書は表示できませんでした。") }
+            if crashes.count > 2 { return call("notice", String(localized: "This document could not be shown.")) }
             render(at: ReadingPositions[url.path])
             call("notice", Settings.shared.notice)
             if let fragment { goTo(fragment) }

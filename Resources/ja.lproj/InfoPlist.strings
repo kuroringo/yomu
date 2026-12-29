@@ -1,0 +1,6 @@
+"NSDesktopFolderUsageDescription" = "文書に埋め込まれた画像を表示し、リンク先の文書を開くために使います。";
+"NSDocumentsFolderUsageDescription" = "文書に埋め込まれた画像を表示し、リンク先の文書を開くために使います。";
+"NSDownloadsFolderUsageDescription" = "文書に埋め込まれた画像を表示し、リンク先の文書を開くために使います。";
+"NSRemovableVolumesUsageDescription" = "文書に埋め込まれた画像を表示し、リンク先の文書を開くために使います。";
+"NSNetworkVolumesUsageDescription" = "文書に埋め込まれた画像を表示し、リンク先の文書を開くために使います。";
+"Text" = "テキスト";

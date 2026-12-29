@@ -2,7 +2,7 @@ import AppKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    private let recentMenu = NSMenu(title: "最近使った項目")
+    private let recentMenu = NSMenu(title: String(localized: "Recent"))
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Yomu restores its own window; the system's restoration would reopen
@@ -53,55 +53,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         _ = menu("Yomu", [
-            item("Yomu について", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+            item(String(localized: "About Yomu"), #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
             .separator(),
-            item("設定ファイルを開く", #selector(Settings.openFile), ",", target: Settings.shared),
+            item(String(localized: "Open Settings File"), #selector(Settings.openFile), ",", target: Settings.shared),
             .separator(),
-            item("Yomu を隠す", #selector(NSApplication.hide(_:)), "h"),
-            item("ほかを隠す", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
+            item(String(localized: "Hide Yomu"), #selector(NSApplication.hide(_:)), "h"),
+            item(String(localized: "Hide Others"), #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),
             .separator(),
-            item("Yomu を終了", #selector(NSApplication.terminate(_:)), "q"),
+            item(String(localized: "Quit Yomu"), #selector(NSApplication.terminate(_:)), "q"),
         ])
-        let recent = item("最近使った項目を開く", nil)
+        let recent = item(String(localized: "Open Recent"), nil)
         recent.submenu = recentMenu
         recentMenu.delegate = self
-        _ = menu("ファイル", [
-            item("開く…", #selector(chooseFile(_:)), "o", target: self),
+        _ = menu(String(localized: "File"), [
+            item(String(localized: "Open…"), #selector(chooseFile(_:)), "o", target: self),
             recent,
             .separator(),
-            item("エディタで編集", #selector(ViewerWindowController.edit(_:)), "\r", .shift),
+            item(String(localized: "Open in Editor"), #selector(ViewerWindowController.edit(_:)), "\r", .shift),
             .separator(),
-            item("閉じる", #selector(NSWindow.performClose(_:)), "w"),
+            item(String(localized: "Close"), #selector(NSWindow.performClose(_:)), "w"),
         ])
-        _ = menu("編集", [
-            item("取り消す", Selector(("undo:")), "z"),
+        _ = menu(String(localized: "Edit"), [
+            item(String(localized: "Undo"), Selector(("undo:")), "z"),
             .separator(),
-            item("カット", #selector(NSText.cut(_:)), "x"),
-            item("コピー", #selector(NSText.copy(_:)), "c"),
-            item("ペースト", #selector(NSText.paste(_:)), "v"),
-            item("すべてを選択", #selector(NSText.selectAll(_:)), "a"),
+            item(String(localized: "Cut"), #selector(NSText.cut(_:)), "x"),
+            item(String(localized: "Copy"), #selector(NSText.copy(_:)), "c"),
+            item(String(localized: "Paste"), #selector(NSText.paste(_:)), "v"),
+            item(String(localized: "Select All"), #selector(NSText.selectAll(_:)), "a"),
             .separator(),
-            item("検索…", #selector(ViewerWindowController.find(_:)), "f"),
-            item("次を検索", #selector(ViewerWindowController.findNext(_:)), "g"),
-            item("前を検索", #selector(ViewerWindowController.findPrevious(_:)), "g", [.command, .shift]),
+            item(String(localized: "Find…"), #selector(ViewerWindowController.find(_:)), "f"),
+            item(String(localized: "Find Next"), #selector(ViewerWindowController.findNext(_:)), "g"),
+            item(String(localized: "Find Previous"), #selector(ViewerWindowController.findPrevious(_:)), "g", [.command, .shift]),
         ])
-        let larger = item("文字を大きく", #selector(Settings.enlarge), "+", target: Settings.shared)
+        let larger = item(String(localized: "Make Text Bigger"), #selector(Settings.enlarge), "+", target: Settings.shared)
         // Also accept the key without Shift, on both US and Japanese keyboards.
         let largerAliases = ["=", ";"].map { key in
-            let alias = item("文字を大きく", #selector(Settings.enlarge), key, target: Settings.shared)
+            let alias = item(String(localized: "Make Text Bigger"), #selector(Settings.enlarge), key, target: Settings.shared)
             alias.isHidden = true
             alias.allowsKeyEquivalentWhenHidden = true
             return alias
         }
-        _ = menu("表示", [larger] + largerAliases + [
-            item("文字を小さく", #selector(Settings.shrink), "-", target: Settings.shared),
-            item("文字を元の大きさに", #selector(Settings.resetSize), "0", target: Settings.shared),
+        _ = menu(String(localized: "View"), [larger] + largerAliases + [
+            item(String(localized: "Make Text Smaller"), #selector(Settings.shrink), "-", target: Settings.shared),
+            item(String(localized: "Make Text Normal Size"), #selector(Settings.resetSize), "0", target: Settings.shared),
             .separator(),
-            item("フルスクリーンにする", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
+            item(String(localized: "Enter Full Screen"), #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control]),
         ])
-        NSApp.windowsMenu = menu("ウインドウ", [
-            item("しまう", #selector(NSWindow.performMiniaturize(_:)), "m"),
-            item("拡大/縮小", #selector(NSWindow.performZoom(_:))),
+        NSApp.windowsMenu = menu(String(localized: "Window"), [
+            item(String(localized: "Minimize"), #selector(NSWindow.performMiniaturize(_:)), "m"),
+            item(String(localized: "Zoom"), #selector(NSWindow.performZoom(_:))),
         ])
         return bar
     }

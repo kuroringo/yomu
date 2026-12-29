@@ -1,5 +1,6 @@
 import DOMPurify from "dompurify";
 import { toHtml } from "./markdown.js";
+import { words } from "./words.js";
 
 const root = document.documentElement;
 const article = document.getElementById("document");
@@ -8,6 +9,10 @@ const notice = document.getElementById("notice");
 const findBar = document.getElementById("find");
 const findInput = findBar.querySelector("input");
 const findCount = findBar.querySelector("span");
+const language = root.dataset.interface in words ? root.dataset.interface : "en";
+// The same character is drawn differently in Japan, Korea and Taiwan.
+if (language !== "en") root.lang = language;
+findInput.placeholder = words[language].find;
 const post = (message) => window.webkit.messageHandlers.yomu.postMessage(message);
 
 // ---- Rendering ----
@@ -21,14 +26,14 @@ const purify = { FORBID_TAGS: ["style", "form", "button", "textarea", "select", 
 
 function render({ text, directory, position }) {
   const anchor = position ?? held ?? currentPosition();
-  const fragment = DOMPurify.sanitize(toHtml(text), { ...purify, RETURN_DOM_FRAGMENT: true });
+  const fragment = DOMPurify.sanitize(toHtml(text, language), { ...purify, RETURN_DOM_FRAGMENT: true });
   const base = "yomu://file" + directory.split("/").map(encodeURIComponent).join("/") + "/";
   for (const img of fragment.querySelectorAll("img[src]")) {
     const src = img.getAttribute("src");
     const showName = () => {
       const alt = document.createElement("span");
       alt.className = "missing-image";
-      alt.textContent = `画像: ${img.alt || src}`;
+      alt.textContent = `${words[language].image}: ${img.alt || src}`;
       alt.title = src;
       img.replaceWith(alt);
     };
@@ -135,6 +140,7 @@ async function drawDiagrams() {
     } catch (error) {
       if (run !== generation) return;
       block.title = String(error.message ?? error);
+      block.dataset.notice = words[language].badDiagram;
       block.classList.add("failed");
     }
   }

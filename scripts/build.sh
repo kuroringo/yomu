@@ -27,7 +27,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$(swift build "${options[@]}" --show-bin-path)/Yomu" "$app/Contents/MacOS/"
 cp Resources/Info.plist "$app/Contents/"
-cp -R Resources/AppIcon.icns Resources/config Resources/web Resources/themes Resources/THIRD-PARTY-NOTICES.txt LICENSE "$app/Contents/Resources/"
+cp -R Resources/AppIcon.icns Resources/*.lproj Resources/web Resources/themes Resources/THIRD-PARTY-NOTICES.txt LICENSE "$app/Contents/Resources/"
 xattr -cr "$app"
 
 identity=${YOMU_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk '/Developer ID Application/ { print $2; exit }')}

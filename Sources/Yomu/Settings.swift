@@ -38,8 +38,8 @@ final class Settings: NSObject {
         let data = (try? Data(contentsOf: file)) ?? Data()
         config = Config(parsing: String(decoding: data, as: UTF8.self))
         problems = config.problems
-        if String(data: data, encoding: .utf8) == nil { problems.append("文字コードを UTF-8 にしてください") }
-        if let editor = config.editor, Editor.find(editor) == nil { problems.append("エディタ「\(editor)」が見つかりません") }
+        if String(data: data, encoding: .utf8) == nil { problems.append(String(localized: "The file has to be in UTF-8")) }
+        if let editor = config.editor, Editor.find(editor) == nil { problems.append(String(localized: "Editor “\(editor)” was not found")) }
 
         let name: String
         switch config.theme {
@@ -48,23 +48,23 @@ final class Settings: NSObject {
             name = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
         }
         let scheme = themes.scheme(named: name)
-        if scheme == nil { problems.append("テーマ「\(name)」が見つかりません") }
+        if scheme == nil { problems.append(String(localized: "Theme “\(name)” was not found")) }
         for family in config.fontFamily + config.codeFontFamily where !Self.isInstalled(family) {
-            problems.append("フォント「\(family)」が見つかりません")
+            problems.append(String(localized: "Font “\(family)” was not found"))
         }
         colors = ResolvedColors((scheme ?? ColorScheme()).overridden(by: config.colors))
         NotificationCenter.default.post(name: Self.didChange, object: nil)
     }
 
     var notice: String {
-        problems.isEmpty ? "" : "設定ファイル（\((file.path as NSString).abbreviatingWithTildeInPath)）\n" + problems.joined(separator: "\n")
+        problems.isEmpty ? "" : String(localized: "Settings file (\((file.path as NSString).abbreviatingWithTildeInPath))") + "\n" + problems.joined(separator: "\n")
     }
 
     // MARK: CSS
 
     var css: String {
         let size = max(6, config.fontSize + sizeStep)
-        let text = Self.stack(config.fontFamily, fallback: "-apple-system, 'Hiragino Sans', sans-serif")
+        let text = Self.stack(config.fontFamily, fallback: "-apple-system, \(Self.regionalFont), sans-serif")
         let code = Self.stack(config.codeFontFamily.isEmpty ? config.fontFamily : config.codeFontFamily, fallback: "ui-monospace, monospace")
         return ":root{\(colors.css)--font:\(text);--code-font:\(code);--size:\(size)px;--leading:\(leading(at: size));"
             + "--width:\(config.contentWidth)px;--smoothing:\(config.fontThicken ? "auto" : "antialiased")}"
@@ -81,6 +81,13 @@ final class Settings: NSObject {
         case .points(let p): natural + p
         }
         return max(0.7, height / size)
+    }
+
+    /// For the characters the system font leaves open.
+    private static let regionalFont = switch Bundle.main.preferredLocalizations.first {
+    case "ko": "'Apple SD Gothic Neo'"
+    case "zh-Hant": "'PingFang TC'"
+    default: "'Hiragino Sans'"
     }
 
     private static func isInstalled(_ family: String) -> Bool {

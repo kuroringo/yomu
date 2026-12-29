@@ -35,7 +35,7 @@ import Testing
         let c = Config(parsing: "font-size = big\nfont-sise = 20\nmaximize = yes\nwindow-width = 900")
         #expect(c.fontSize == Config().fontSize && !c.maximize)
         #expect(c.problems.count == 4)
-        #expect(c.problems[0].hasPrefix("1行目") && c.problems[1].contains("font-sise"))
+        #expect(c.problems[0].hasPrefix("Line 1:") && c.problems[1].contains("font-sise"))
     }
 
     @Test func editorAndByteOrderMark() {
@@ -127,5 +127,26 @@ import Testing
         }
         #expect(containedFile("/../config", in: web) == nil)
         #expect(containedFile("/../web-other/x", in: web) == nil)
+    }
+}
+
+@Suite struct TranslationTests {
+    /// A missing translation would only show up as a stray English text.
+    @Test(arguments: ["ja", "ko", "zh-Hant"]) func everyTextIsTranslated(language: String) throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        var used: Set<String> = []
+        for folder in ["Yomu", "YomuCore"] {
+            let directory = root.appendingPathComponent("Sources/" + folder)
+            for file in try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) {
+                for match in try String(contentsOf: file, encoding: .utf8).matches(of: #/String\(localized: "(.*?)"\)/#) {
+                    used.insert(String(match.1)
+                        .replacing("\\(entry.line)", with: "%lld")
+                        .replacing(#/\\\((?:[^()]|\([^()]*\))*\)/#, with: "%@"))
+                }
+            }
+        }
+        let table = root.appendingPathComponent("Resources/\(language).lproj/Localizable.strings")
+        let translated = try #require(NSDictionary(contentsOf: table) as? [String: String])
+        #expect(!used.isEmpty && Set(translated.keys) == used)
     }
 }

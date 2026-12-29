@@ -96,7 +96,7 @@ img { max-width: 100%; height: auto; vertical-align: middle; }
 .katex-display { margin: 0; }
 .diagram.drawn { margin: 0 0 1.2em; overflow-x: auto; text-align: center; line-height: 1.4; overflow-wrap: normal; text-autospace: no-autospace; }
 .diagram.drawn svg { max-width: 100%; height: auto; }
-.diagram.failed::before { content: "図として読めない書き方です"; display: block; margin-bottom: .5em; color: var(--yellow); font: .85em var(--font); }
+.diagram.failed::before { content: attr(data-notice); display: block; margin-bottom: .5em; color: var(--yellow); font: .85em var(--font); }
 
 details > summary { cursor: default; color: var(--muted); }
 .front-matter { font-size: .8em; }

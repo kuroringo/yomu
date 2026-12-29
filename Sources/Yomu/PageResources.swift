@@ -51,6 +51,7 @@ final class PageResources: NSObject, WKURLSchemeHandler {
     private static var html: String {
         let template = try! String(contentsOf: Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web")!, encoding: .utf8)
         return template
+            .replacingOccurrences(of: "{{LANGUAGE}}", with: Bundle.main.preferredLocalizations.first ?? "en")
             .replacingOccurrences(of: "{{STYLE}}", with: Settings.shared.css)
             .replacingOccurrences(of: "{{IMAGES}}", with: "yomu: data:" + (Settings.shared.config.remoteImages ? " https: http:" : ""))
     }

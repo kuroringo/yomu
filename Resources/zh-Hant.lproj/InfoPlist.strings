@@ -1,0 +1,6 @@
+"NSDesktopFolderUsageDescription" = "用來顯示文件中的圖片，以及打開文件所連結的其他文件。";
+"NSDocumentsFolderUsageDescription" = "用來顯示文件中的圖片，以及打開文件所連結的其他文件。";
+"NSDownloadsFolderUsageDescription" = "用來顯示文件中的圖片，以及打開文件所連結的其他文件。";
+"NSRemovableVolumesUsageDescription" = "用來顯示文件中的圖片，以及打開文件所連結的其他文件。";
+"NSNetworkVolumesUsageDescription" = "用來顯示文件中的圖片，以及打開文件所連結的其他文件。";
+"Text" = "文字";

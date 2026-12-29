@@ -1,0 +1,45 @@
+# Yomu 的設定。寫法和項目名稱與 Ghostty 相同，儲存後立即生效。
+# 要使用某一行，請刪除行首的「# 」。值留空會回復為預設值。
+# 說明要像這樣獨立成行（不能寫在一行的中間）。
+
+# 字體。寫成多行時，會從上往下使用第一個可用的字體。
+# font-family = PingFang TC
+
+# 只有程式碼要使用其他字體時。
+# font-family-code = SF Mono
+
+# font-size = 18
+
+# 讓文字稍微粗一點。
+# font-thicken = false
+
+# 行高：在字體原本的高度上增加的比例。
+# adjust-cell-height = 40%
+
+# 內文的寬度。
+# content-width = 840
+
+# 配色。可以直接使用 Ghostty 的主題名稱（列表：ghostty +list-themes）。
+# 自製的主題請放在 ~/.config/yomu/themes/。
+# theme = light:Iceberg Light,dark:Iceberg Dark
+
+# 只更改主題的部分顏色時。palette 的編號：1 紅、2 綠、3 黃、4 藍、5 紫、6 青。
+# background = #161821
+# foreground = #c6c8d1
+# palette = 4=#84a0c6
+
+# 視窗。always 會以上次的大小、位置和最大化狀態打開，never 則依照下方的設定打開。
+# window-save-state = always
+
+# 打開時的大小。與 Ghostty 不同，單位是點，不是字數。
+# window-width = 1200
+# window-height = 800
+# maximize = false
+# fullscreen = false
+
+# 載入網路上的圖片。載入後，對方會知道你打開了文件。
+# remote-images = false
+
+# 按 Shift+Return 時，用來打開目前文件的編輯器。沒有寫就不會有任何動作。
+# 使用 MacVim 時，會從正在閱讀的那一行開始。
+# editor = MacVim

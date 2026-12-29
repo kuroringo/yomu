@@ -1,0 +1,6 @@
+"NSDesktopFolderUsageDescription" = "문서에 포함된 이미지를 표시하고 링크된 문서를 열기 위해 사용합니다.";
+"NSDocumentsFolderUsageDescription" = "문서에 포함된 이미지를 표시하고 링크된 문서를 열기 위해 사용합니다.";
+"NSDownloadsFolderUsageDescription" = "문서에 포함된 이미지를 표시하고 링크된 문서를 열기 위해 사용합니다.";
+"NSRemovableVolumesUsageDescription" = "문서에 포함된 이미지를 표시하고 링크된 문서를 열기 위해 사용합니다.";
+"NSNetworkVolumesUsageDescription" = "문서에 포함된 이미지를 표시하고 링크된 문서를 열기 위해 사용합니다.";
+"Text" = "텍스트";

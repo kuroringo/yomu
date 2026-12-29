@@ -67,6 +67,10 @@ test("unclosed marks do not slow it down", () => {
 });
 
 test("short math in brackets", () => assert.deepEqual(math("\\(x\\), \\(n-1\\), \\(a/b\\), $k$, $3.14$ と $2x + 3y$"), ["x", "n-1", "a/b", "k", "3.14", "2x + 3y"]));
+test("the words Yomu adds follow the language of the interface", () => {
+  assert.ok(toHtml("> [!NOTE]\n> Text", "en").includes('<p class="alert-title">Note</p>'));
+  assert.ok(toHtml("---\nname: x\n---\n", "en").includes("<summary>Properties</summary>"));
+});
 test("a rule at the start does not hide the text", () => lacks("---\n\n# 見出し\n\n注意: 本文\n\n---\n", "front-matter"));
 test("heading names are unique", () => {
   const names = toHtml("# A\n# A\n# A-1\n# A").match(/data-id="[^"]*"/g);

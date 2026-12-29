@@ -1,0 +1,45 @@
+# Yomu 설정입니다. 작성 방법과 항목 이름은 Ghostty와 같으며, 저장하면 바로 적용됩니다.
+# 사용할 행의 맨 앞에 있는 ‘# ’을 지우십시오. 값을 비워 두면 기본값으로 돌아갑니다.
+# 설명은 이렇게 별도의 행에 적습니다(행 중간에는 적을 수 없습니다).
+
+# 서체. 여러 행을 적으면 위에서부터 사용할 수 있는 것을 사용합니다.
+# font-family = Apple SD Gothic Neo
+
+# 코드에만 다른 서체를 사용할 때.
+# font-family-code = SF Mono
+
+# font-size = 18
+
+# 글자를 조금 굵게 표시합니다.
+# font-thicken = false
+
+# 행 높이. 서체 본래의 높이에 더하는 비율입니다.
+# adjust-cell-height = 40%
+
+# 본문의 너비.
+# content-width = 840
+
+# 색상. Ghostty의 테마 이름을 그대로 사용할 수 있습니다(목록: ghostty +list-themes).
+# 직접 만든 테마는 ~/.config/yomu/themes/에 넣습니다.
+# theme = light:Iceberg Light,dark:Iceberg Dark
+
+# 테마의 색을 일부만 바꿀 때. palette의 번호는 1 빨강, 2 초록, 3 노랑, 4 파랑, 5 자주, 6 청록입니다.
+# background = #161821
+# foreground = #c6c8d1
+# palette = 4=#84a0c6
+
+# 윈도우. always는 지난번 크기, 위치, 최대화 상태로 열고, never는 아래에서 지정한 대로 엽니다.
+# window-save-state = always
+
+# 열 때의 크기. Ghostty와 달리 글자 수가 아니라 포인트 단위입니다.
+# window-width = 1200
+# window-height = 800
+# maximize = false
+# fullscreen = false
+
+# 웹에 있는 이미지를 불러옵니다. 불러오면 문서를 열었다는 사실이 상대방에게 알려집니다.
+# remote-images = false
+
+# Shift+Return으로 지금 읽는 문서를 열 편집기. 적지 않으면 아무 일도 일어나지 않습니다.
+# MacVim이면 읽고 있던 행에서 시작합니다.
+# editor = MacVim

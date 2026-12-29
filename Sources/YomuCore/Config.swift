@@ -95,13 +95,13 @@ public struct Config: Equatable, Sendable {
                 switch colors.set(entry) {
                 case .applied: break
                 case .invalid: valid = false
-                case .unknownKey: problems.append("\(entry.line)行目: 「\(entry.key)」という項目はありません")
+                case .unknownKey: problems.append(String(localized: "Line \(entry.line): there is no setting named “\(entry.key)”"))
                 }
             }
-            if !valid { problems.append("\(entry.line)行目: \(entry.key) の値「\(value)」が正しくありません") }
+            if !valid { problems.append(String(localized: "Line \(entry.line): “\(value)” is not a valid value for \(entry.key)")) }
         }
         if (windowWidth == nil) != (windowHeight == nil) {
-            problems.append("window-width と window-height は両方を指定してください")
+            problems.append(String(localized: "Set both window-width and window-height"))
         }
     }
 

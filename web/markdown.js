@@ -5,6 +5,7 @@ import footnote from "markdown-it-footnote";
 import cjkFriendly from "markdown-it-cjk-friendly";
 import hljs from "highlight.js/lib/common";
 import { mathSyntax } from "./math-syntax.js";
+import { words } from "./words.js";
 
 const CJK = /[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uff60\uffe0-\uffe6]/;
 
@@ -47,7 +48,6 @@ md.renderer.rules.softbreak = (tokens, i) => {
 };
 
 // GitHub alerts: a quote whose first line is only "[!NOTE]" or the like.
-const ALERTS = { NOTE: "補足", TIP: "ヒント", IMPORTANT: "重要", WARNING: "注意", CAUTION: "警告" };
 md.core.ruler.after("block", "alerts", (state) => {
   const { tokens, Token } = state;
   for (let i = 0; i < tokens.length - 3; i++) {
@@ -63,7 +63,7 @@ md.core.ruler.after("block", "alerts", (state) => {
     const open = new Token("paragraph_open", "p", 1);
     open.attrSet("class", "alert-title");
     const title = new Token("inline", "", 0);
-    title.content = ALERTS[kind];
+    title.content = state.env.words.alerts[kind];
     title.children = [];
     const close = new Token("paragraph_close", "p", -1);
     open.block = title.block = close.block = true;
@@ -99,15 +99,16 @@ md.core.ruler.push("heading_ids", (state) => {
 
 const escapeHtml = md.utils.escapeHtml;
 
-export function toHtml(source) {
+export function toHtml(source, language = "ja") {
+  const env = { words: words[language] };
   let text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   let front = "";
   const m = /^---[ \t]*\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(text);
   // A rule may also start a document: properties begin with "name:" at once.
   if (m && /^[^\s#:>*|-][^\n:]*:(\s|$)/.test(m[1])) {
-    front = `<details class="front-matter"><summary>プロパティ</summary><pre>${escapeHtml(m[1])}</pre></details>`;
+    front = `<details class="front-matter"><summary>${env.words.properties}</summary><pre>${escapeHtml(m[1])}</pre></details>`;
     // Blank lines keep the source line numbers right.
     text = "\n".repeat(m[0].split("\n").length - 1) + text.slice(m[0].length);
   }
-  return front + md.render(text);
+  return front + md.render(text, env);
 }

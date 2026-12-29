@@ -8,7 +8,7 @@ Markdown を読むだけの、Mac 用アプリ
 
 ![Yomu で Markdown の文書を開いたところ。囲み、図、数式、表、コードが表示されている](docs/screenshot.png)
 
-*English: Yomu ("to read") is a read-only Markdown viewer for macOS, tuned for Japanese text. Since I started working with AI, more and more of what I read and write is Markdown. I looked for a simple viewer just for reading, but most came with editing, exporting and more, and I did not find the bare minimum I was after. So I made Yomu, aiming for a tool as simple as Vim or Ghostty: one text file for settings, and nothing on screen but the text. It cares about three things: reading in the font and colors you like, reopening the same window where you left off, and refreshing when the file changes. Math and Mermaid diagrams work offline. There is no editor; Shift-Return hands the file to yours. The settings file uses Ghostty's syntax, key names and themes. The interface is in Japanese. [MIT License](LICENSE).*
+*English: Yomu ("to read") is a read-only Markdown viewer for macOS, tuned for Japanese text. Since I started working with AI, more and more of what I read and write is Markdown. I looked for a simple viewer just for reading, but most came with editing, exporting and more, and I did not find the bare minimum I was after. So I made Yomu, aiming for a tool as simple as Vim or Ghostty: one text file for settings, and nothing on screen but the text. It cares about three things: reading in the font and colors you like, reopening the same window where you left off, and refreshing when the file changes. Math and Mermaid diagrams work offline. There is no editor; Shift-Return hands the file to yours. The settings file uses Ghostty's syntax, key names and themes. The interface is in English, Japanese, Korean or Traditional Chinese, following your Mac. [MIT License](LICENSE).*
 
 ## 作った理由
 
@@ -35,6 +35,7 @@ AI を使うようになって、Markdown で文章をやり取りすること�
 - 前回の大きさ・位置・最大化・全画面のまま開く
 - ファイルごとに、前回読んでいた位置から開く
 - ファイルが保存されたら、読んでいる位置を保ったまま表示を更新する
+- 画面の言語は、日本語、英語、韓国語、繁体字中国語から Mac の設定に合わせて選ばれる
 - 日本語の文書を自然に組む。禁則処理のほか、文の途中の改行で空白が入らない、`**「強調」**` が正しく太字になる、など
 
 | 操作 | 動き |
@@ -112,6 +113,7 @@ Yomu は、開いた文書を信用しない前提で扱います。
 | 場所 | 役割 |
 |---|---|
 | `Sources/Yomu/` | アプリ本体（AppKit、WKWebView） |
+| `Resources/*.lproj/`、`web/words.js` | 画面の文言の翻訳（日本語、韓国語、繁体字中国語）と、設定ファイルのひな形。英語の文言は Swift のコードにある |
 | `Sources/YomuCore/` | 設定・配色・ウインドウ配置の計算。画面に依存せず、テストがある |
 | `web/markdown.js` | Markdown から HTML への変換 |
 | `web/main.js` | 表示側。無害化、読書位置、リンク、検索 |

@@ -1,0 +1,48 @@
+# Yomu's settings. The syntax and the names are the same as Ghostty's, and
+# changes apply as soon as you save. Remove the "# " in front of a line to use
+# it. An empty value brings back the default. Comments need a line of their own.
+
+# The font. Repeat the line to add fallbacks: the first one that works is used.
+# font-family = SF Pro
+
+# A different font for code.
+# font-family-code = SF Mono
+
+# font-size = 18
+
+# Draw the text slightly bolder.
+# font-thicken = false
+
+# Line height: how much to add to the font's own height.
+# adjust-cell-height = 40%
+
+# Width of the text.
+# content-width = 840
+
+# Colors. Ghostty's theme names work as they are (list: ghostty +list-themes).
+# Put your own themes in ~/.config/yomu/themes/.
+# theme = light:Iceberg Light,dark:Iceberg Dark
+
+# Change only some of a theme's colors. In palette, 1 is red, 2 green,
+# 3 yellow, 4 blue, 5 magenta and 6 cyan.
+# background = #161821
+# foreground = #c6c8d1
+# palette = 4=#84a0c6
+
+# The window. "always" opens it with the size, place and zoom it had last time,
+# "never" as set below.
+# window-save-state = always
+
+# The size to open with, in points (Ghostty counts characters).
+# window-width = 1200
+# window-height = 800
+# maximize = false
+# fullscreen = false
+
+# Load pictures from the web. Their servers can then tell that you opened the
+# document.
+# remote-images = false
+
+# The editor that Shift-Return opens the document in. Without this line the key
+# does nothing. MacVim starts at the line you are reading.
+# editor = MacVim
