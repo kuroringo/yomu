@@ -78,7 +78,7 @@ md.core.ruler.push("source_lines", (state) => {
   }
 });
 
-// GitHub-compatible heading ids, so "#見出し" links work.
+// GitHub-compatible heading names, so "#見出し" links work.
 md.core.ruler.push("heading_ids", (state) => {
   const seen = new Map();
   state.tokens.forEach((t, i) => {
@@ -88,9 +88,12 @@ md.core.ruler.push("heading_ids", (state) => {
       .map((c) => c.content)
       .join("");
     const base = text.trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "").replace(/ /g, "-");
-    const n = seen.get(base) ?? 0;
+    let n = seen.get(base) ?? 0;
+    let id = n ? `${base}-${n}` : base;
+    while (seen.has(id)) id = `${base}-${++n}`;
     seen.set(base, n + 1);
-    t.attrSet("id", n ? `${base}-${n}` : base);
+    if (id !== base) seen.set(id, 1);
+    t.attrSet("data-id", id);
   });
 });
 
@@ -100,7 +103,8 @@ export function toHtml(source) {
   let text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   let front = "";
   const m = /^---[ \t]*\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(text);
-  if (m && /^[^\s#-][^\n]*:/m.test(m[1])) {
+  // A rule may also start a document: properties begin with "name:" at once.
+  if (m && /^[^\s#:>*|-][^\n:]*:(\s|$)/.test(m[1])) {
     front = `<details class="front-matter"><summary>プロパティ</summary><pre>${escapeHtml(m[1])}</pre></details>`;
     // Blank lines keep the source line numbers right.
     text = "\n".repeat(m[0].split("\n").length - 1) + text.slice(m[0].length);

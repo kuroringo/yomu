@@ -8,7 +8,7 @@ Markdown を読むだけの、Mac 用アプリ
 
 ![Yomu で Markdown の文書を開いたところ。囲み、図、数式、表、コードが表示されている](docs/screenshot.png)
 
-*English: Yomu ("to read") is a read-only Markdown viewer for macOS, tuned for Japanese text. Since I started working with AI, more and more of what I read and write is Markdown. I looked for a simple viewer just for reading, but most came with editing, exporting and more, and I did not find the bare minimum I was after. So I made Yomu, aiming for a tool as simple as Vim or Ghostty: one text file for settings, and nothing on screen but the text. It cares about three things: reading in the font and colors you like, reopening the same window where you left off, and refreshing when the file changes. Math and Mermaid diagrams work offline. There is no editor. The settings file uses Ghostty's syntax, key names and themes. The interface is in Japanese. [MIT License](LICENSE).*
+*English: Yomu ("to read") is a read-only Markdown viewer for macOS, tuned for Japanese text. Since I started working with AI, more and more of what I read and write is Markdown. I looked for a simple viewer just for reading, but most came with editing, exporting and more, and I did not find the bare minimum I was after. So I made Yomu, aiming for a tool as simple as Vim or Ghostty: one text file for settings, and nothing on screen but the text. It cares about three things: reading in the font and colors you like, reopening the same window where you left off, and refreshing when the file changes. Math and Mermaid diagrams work offline. There is no editor; Shift-Return hands the file to yours. The settings file uses Ghostty's syntax, key names and themes. The interface is in Japanese. [MIT License](LICENSE).*
 
 ## 作った理由
 
@@ -43,8 +43,11 @@ AI を使うようになって、Markdown で文章をやり取りすること�
 | ⌘F、⌘G、⇧⌘G | 検索、次へ、前へ |
 | ⌘+、⌘-、⌘0 | 文字を大きく、小さく、元に戻す |
 | ⌘, | 設定ファイルを開く |
+| ⇧Return | 読んでいる文書をエディタで開く（設定で `editor` を指定したときだけ） |
 
 二つ目以降のファイルはタブで開きます。
+
+直したいところを見つけたら、⇧Return でエディタに移れます。MacVim なら、読んでいる行から始まります。保存すると、Yomu の表示も同じ位置のまま新しくなります。
 
 書き方の基準は GitHub です。Obsidian 独自の書き方（`[[リンク]]` など）には対応していません。
 
@@ -86,6 +89,7 @@ theme = Iceberg Dark
 | `maximize` | `false` | 最大化して開く |
 | `fullscreen` | `false` | 全画面で開く |
 | `remote-images` | `false` | Web 上の画像を読み込む |
+| `editor` | なし | ⇧Return で開くエディタの名前。例: `MacVim`。指定しなければ、⇧Return を押しても何も起きない |
 
 配色は、Ghostty のテーマファイルをそのまま読みます。次の順に探します。
 
@@ -100,7 +104,7 @@ Ghostty が入っていなくても使えます。
 
 Yomu は、開いた文書を信用しない前提で扱います。
 
-- 文書に含まれる HTML は無害化し、スクリプトは動かしません。
+- 文書に含まれる HTML は無害化し、スクリプトは動かしません。文書が独自に見た目を変えることもできません。
 - Web 上の画像は、初期設定では読み込みません。画像の URL を通じて、開いたことや文書の中身が外に伝わるのを防ぐためです。
 - 文書のリンクから手元のファイルを実行することはありません。文書以外は Finder で場所を示すだけです。
 - 利用状況の送信や、更新の確認のための通信はしません。
@@ -121,7 +125,7 @@ scripts/build.sh               # テスト、ビルド、署名 → build/Yomu.a
 swift scripts/make-icon.swift  # アイコンを描き直す
 ```
 
-`web/` を直すときだけ Node.js が要ります。署名には、キーチェーンにある Developer ID を使います。なければ、その Mac だけで動く簡易な署名になります。
+`web/` を直すときだけ Node.js が要ります。最初に `web/` で `npm ci --ignore-scripts` を実行しておくと、`scripts/build.sh` が作り直します。署名には、キーチェーンにある Developer ID を使います。なければ、その Mac だけで動く簡易な署名になります。
 
 不具合の報告は歓迎します。一方で、「余分な機能がないこと」が Yomu の仕様なので、機能の追加はほとんどお受けできません。
 

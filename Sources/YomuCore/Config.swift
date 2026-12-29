@@ -28,6 +28,7 @@ public struct Config: Equatable, Sendable {
     public var maximize = false
     public var fullscreen = false
     public var remoteImages = false
+    public var editor: String?
 
     /// Problems found while reading, ready to show to the user.
     public var problems: [String] = []
@@ -89,6 +90,7 @@ public struct Config: Equatable, Sendable {
             case "maximize": bool(\.maximize)
             case "fullscreen": bool(\.fullscreen)
             case "remote-images": bool(\.remoteImages)
+            case "editor": editor = empty ? nil : value
             default:
                 switch colors.set(entry) {
                 case .applied: break
@@ -124,7 +126,8 @@ struct Entry {
 
     static func parse(_ text: String) -> [Entry] {
         var entries: [Entry] = []
-        let lines = text.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let plain = text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
+        let lines = plain.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
         for (index, raw) in lines.enumerated() {
             let line = raw.trimmingCharacters(in: .whitespaces)
             if line.isEmpty || line.hasPrefix("#") { continue }

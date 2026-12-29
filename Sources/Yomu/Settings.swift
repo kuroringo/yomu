@@ -27,21 +27,19 @@ final class Settings: NSObject {
 
     func start() {
         load()
-        watch()
+        watcher = FileWatcher(file) { [weak self] in self?.load() }
         appearance = NSApp.observe(\.effectiveAppearance) { [weak self] _, _ in
             DispatchQueue.main.async { self?.load() }
         }
     }
 
-    private func watch() {
-        guard FileManager.default.fileExists(atPath: file.path) else { return }
-        watcher = FileWatcher(file) { [weak self] in self?.load() }
-    }
 
     private func load() {
-        let text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
-        config = Config(parsing: text)
+        let data = (try? Data(contentsOf: file)) ?? Data()
+        config = Config(parsing: String(decoding: data, as: UTF8.self))
         problems = config.problems
+        if String(data: data, encoding: .utf8) == nil { problems.append("文字コードを UTF-8 にしてください") }
+        if let editor = config.editor, Editor.find(editor) == nil { problems.append("エディタ「\(editor)」が見つかりません") }
 
         let name: String
         switch config.theme {
@@ -78,10 +76,11 @@ final class Settings: NSObject {
         let font = config.fontFamily.lazy.compactMap { NSFontManager.shared.font(withFamily: $0, traits: [], weight: 5, size: size) }.first
             ?? NSFont.systemFont(ofSize: size)
         let natural = font.ascender - font.descender + font.leading
-        switch config.cellHeight {
-        case .percent(let p): return natural * (1 + p / 100) / size
-        case .points(let p): return (natural + p) / size
+        let height = switch config.cellHeight {
+        case .percent(let p): natural * (1 + p / 100)
+        case .points(let p): natural + p
         }
+        return max(0.7, height / size)
     }
 
     private static func isInstalled(_ family: String) -> Bool {
@@ -108,10 +107,7 @@ final class Settings: NSObject {
         if !FileManager.default.fileExists(atPath: file.path) {
             try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? FileManager.default.copyItem(at: Bundle.main.url(forResource: "config", withExtension: nil)!, to: file)
-            watch()
         }
-        let editor = URL(fileURLWithPath: "/System/Applications/TextEdit.app")
-        let opener = NSWorkspace.shared.urlForApplication(toOpen: .plainText) ?? editor
-        NSWorkspace.shared.open([file], withApplicationAt: opener == Bundle.main.bundleURL ? editor : opener, configuration: NSWorkspace.OpenConfiguration())
+        Editor.open(file, with: Editor.configured ?? Editor.standard)
     }
 }

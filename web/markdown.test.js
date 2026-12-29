@@ -11,8 +11,8 @@ test("line break between English words keeps the space", () => has("two\nwords",
 test("file names are not links", () => lacks("README.md を見る", "<a "));
 test("a URL ends where Japanese starts", () => has("https://example.com/aを参照", 'href="https://example.com/a"'));
 test("heading ids match GitHub", () => {
-  has("# 決まったこと", 'id="決まったこと"');
-  has("# A\n# A", 'id="a-1"');
+  has("# 決まったこと", 'data-id="決まったこと"');
+  has("# A\n# A", 'data-id="a-1"');
 });
 test("front matter is folded and line numbers stay right", () => {
   has("---\nname: x\n---\n# T", 'class="front-matter"');
@@ -36,7 +36,9 @@ test("math in every common notation", () => {
   assert.deepEqual(math("速さは $v = \\frac{\\text{距離}}{t}$。"), ["v = \\frac{\\text{距離}}{t}"]);
 });
 test("dollar signs and brackets in prose are not math", () => {
-  for (const s of ["100$と200$", "$100と$200", "$5 と $6", "$HOMEと$PATH", "`$a$`", "\\[1\\] と \\[注\\]", "\\(1\\)", "$\\$ だけ", "cost $5-$10"]) {
+  for (const s of ["100$と200$", "$100と$200", "$5 と $6", "$HOMEと$PATH", "`$a$`", "\\[1\\] と \\[注\\]", "\\(1\\)", "$\\$ だけ", "cost $5-$10",
+    "${HOME}/${USER}", "$(pwd)/$(date)", "$$ is the PID and $$", "$5 or 5$", "I paid $20 (US$).", "$5/month, not A$",
+    "\\[RFC-2119\\]", "\\[2024-01-01\\]", "\\[TODO - fix\\]", "\\(e.g. a/b\\)", "\\[ \\] todo - \\[x\\]", "[$a](b$)"]) {
     assert.deepEqual(math(s), [], s);
   }
   has("\\[1\\]", "[1]");
@@ -53,4 +55,20 @@ test("GitHub alerts", () => {
 test("other quotes stay quotes", () => {
   for (const s of ["> 引用", "> [!NOTE] 同じ行に続く", "> [!OTHER]\n> x", "> 文\n> [!NOTE]", "> [!NOTE]"]) lacks(s, "alert");
   has("> [!NOTE]", "[!NOTE]");
+});
+
+test("unclosed marks do not slow it down", () => {
+  for (const s of ["\\(", "\\[", "\\[\n", "\\(あ ", "$a", "$$\n"]) {
+    const start = performance.now();
+    toHtml(s.repeat(20000));
+    toHtml(s.repeat(20000) + "\\)\\]$$");
+    assert.ok(performance.now() - start < 3000, JSON.stringify(s) + " " + (performance.now() - start));
+  }
+});
+
+test("short math in brackets", () => assert.deepEqual(math("\\(x\\), \\(n-1\\), \\(a/b\\), $k$, $3.14$ と $2x + 3y$"), ["x", "n-1", "a/b", "k", "3.14", "2x + 3y"]));
+test("a rule at the start does not hide the text", () => lacks("---\n\n# 見出し\n\n注意: 本文\n\n---\n", "front-matter"));
+test("heading names are unique", () => {
+  const names = toHtml("# A\n# A\n# A-1\n# A").match(/data-id="[^"]*"/g);
+  assert.equal(new Set(names).size, 4);
 });

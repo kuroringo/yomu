@@ -8,10 +8,15 @@ import YomuCore
 final class PageResources: NSObject, WKURLSchemeHandler {
     static let page = URL(string: "yomu://app/index.html")!
     private var running: Set<ObjectIdentifier> = []
+    /// Whether the page now in the web view was allowed to load remote images.
+    private(set) var allowsRemoteImages = false
 
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         let url = task.request.url!
-        if url == Self.page { return respond(to: task, with: Data(Self.html.utf8), type: "text/html") }
+        if url == Self.page {
+            allowsRemoteImages = Settings.shared.config.remoteImages
+            return respond(to: task, with: Data(Self.html.utf8), type: "text/html")
+        }
         let isImage = url.host == "file"
         let source = switch url.host {
         case "file": URL(fileURLWithPath: url.path)

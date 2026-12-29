@@ -39,3 +39,7 @@
 
 # Web 上の画像を読み込む。読み込むと、開いたことが相手に伝わります。
 # remote-images = false
+
+# Shift+Enter で、読んでいる文書を開くエディタ。書かなければ何も起きません。
+# MacVim なら、読んでいる行から始まります。
+# editor = MacVim

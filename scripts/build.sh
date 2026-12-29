@@ -6,12 +6,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Node is needed only to change web/; its output is in the repository.
-if command -v npm >/dev/null; then
-  [ -d web/node_modules ] || (cd web && npm ci --ignore-scripts --no-fund --no-audit)
+# Node is needed only to change web/; its output is in the repository. Run
+# "npm ci --ignore-scripts" in web/ once to have it rebuilt here.
+if [ -d web/node_modules ]; then
   (cd web && npm run --silent build && node --test --test-reporter=dot)
-else
-  echo "npm not found: using the bundled Resources/web/yomu.js"
 fi
 swift test --quiet
 swift build -c release --quiet

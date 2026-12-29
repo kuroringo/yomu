@@ -27,10 +27,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func chooseFile(_ sender: Any?) {
         NSApp.activate()
-        NSDocumentController.shared.openDocument(sender)
-        // The panel is modal; cancelling it with nothing open leaves no window.
-        DispatchQueue.main.async {
-            if NSDocumentController.shared.documents.isEmpty, NSApp.windows.allSatisfy({ !$0.isVisible }) { NSApp.terminate(nil) }
+        NSDocumentController.shared.beginOpenPanel { files in
+            files?.forEach { MarkdownDocument.open($0) }
+            // Cancelled with nothing open: no window would be left.
+            if files == nil, NSDocumentController.shared.documents.isEmpty { NSApp.terminate(nil) }
         }
     }
 
@@ -69,9 +69,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item("開く…", #selector(chooseFile(_:)), "o", target: self),
             recent,
             .separator(),
+            item("エディタで編集", #selector(ViewerWindowController.edit(_:)), "\r", .shift),
+            .separator(),
             item("閉じる", #selector(NSWindow.performClose(_:)), "w"),
         ])
         _ = menu("編集", [
+            item("取り消す", Selector(("undo:")), "z"),
+            .separator(),
+            item("カット", #selector(NSText.cut(_:)), "x"),
             item("コピー", #selector(NSText.copy(_:)), "c"),
             item("ペースト", #selector(NSText.paste(_:)), "v"),
             item("すべてを選択", #selector(NSText.selectAll(_:)), "a"),

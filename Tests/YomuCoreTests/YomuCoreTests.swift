@@ -38,6 +38,12 @@ import Testing
         #expect(c.problems[0].hasPrefix("1行目") && c.problems[1].contains("font-sise"))
     }
 
+    @Test func editorAndByteOrderMark() {
+        let c = Config(parsing: "\u{FEFF}editor = MacVim\nfont-size = 12")
+        #expect(c.editor == "MacVim" && c.fontSize == 12 && c.problems == [])
+        #expect(Config(parsing: "editor = A\neditor =").editor == nil)
+    }
+
     @Test func emptyValueResets() {
         let c = Config(parsing: "font-family = A\nfont-family =\nfont-size = 30\nfont-size =")
         #expect(c.fontFamily == [] && c.fontSize == Config().fontSize && c.problems == [])

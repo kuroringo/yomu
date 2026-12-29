@@ -12,22 +12,35 @@ const post = (message) => window.webkit.messageHandlers.yomu.postMessage(message
 
 // ---- Rendering ----
 
-const purify = { FORBID_TAGS: ["style", "form", "button", "textarea", "select"], ADD_ATTR: ["align"] };
+const decode = (text) => { try { return decodeURIComponent(text); } catch { return text; } };
+let generation = 0; // drawing is asynchronous: a newer run ends an older one
+
+// As on GitHub, documents cannot style themselves: that could cover the page or
+// the find bar with something else.
+const purify = { FORBID_TAGS: ["style", "form", "button", "textarea", "select", "dialog"], FORBID_ATTR: ["style", "popover"], ADD_ATTR: ["align"] };
 
 function render({ text, directory, position }) {
-  const anchor = position ?? (article.childElementCount ? currentPosition() : null);
+  const anchor = position ?? held ?? currentPosition();
   const fragment = DOMPurify.sanitize(toHtml(text), { ...purify, RETURN_DOM_FRAGMENT: true });
   const base = "yomu://file" + directory.split("/").map(encodeURIComponent).join("/") + "/";
   for (const img of fragment.querySelectorAll("img[src]")) {
     const src = img.getAttribute("src");
-    if (!/^(https?:|data:)/i.test(src)) img.src = new URL(src, base).href;
-    img.addEventListener("error", () => {
+    const showName = () => {
       const alt = document.createElement("span");
       alt.className = "missing-image";
       alt.textContent = `画像: ${img.alt || src}`;
       alt.title = src;
       img.replaceWith(alt);
-    });
+    };
+    img.addEventListener("error", showName);
+    if (/^(https?:|data:)/i.test(src)) continue;
+    try { img.src = new URL(src, base).href; } catch { showName(); }
+  }
+  for (const input of fragment.querySelectorAll("input")) if (input.type !== "checkbox") input.remove();
+  // Show where a link leads before it is clicked.
+  for (const link of fragment.querySelectorAll("a[href]:not([title])")) {
+    const href = link.getAttribute("href");
+    if (!href.startsWith("#")) link.title = decode(href);
   }
   for (const table of fragment.querySelectorAll("table")) {
     const wrap = document.createElement("div");
@@ -36,7 +49,7 @@ function render({ text, directory, position }) {
     wrap.append(table);
   }
   article.replaceChildren(fragment);
-  if (!findBar.hidden) search(false);
+  if (!findBar.hidden) search(false, current);
   hold(anchor);
   drawMath();
   drawDiagrams();
@@ -57,7 +70,7 @@ function load(file) {
 }
 
 async function drawMath() {
-  const elements = article.querySelectorAll(".math");
+  const elements = article.querySelectorAll(".math[data-tex]");
   if (!elements.length) return;
   if (!loading["math.js"]) {
     const sheet = document.createElement("link");
@@ -66,16 +79,25 @@ async function drawMath() {
     document.head.append(sheet);
   }
   await load("math.js");
-  for (const element of elements) window.renderMath(element);
+  for (const element of elements) {
+    try { window.renderMath(element); } catch (error) { element.title = String(error); }
+  }
   await document.fonts.ready;
-  scrollToPosition(held);
+  afterDrawing();
 }
 
-const drawn = new Map();
+function afterDrawing() {
+  scrollToPosition(held);
+  if (!findBar.hidden) search(false, current);
+}
+
+let drawn = new Map(); // the diagrams of the current document
 async function drawDiagrams() {
-  const blocks = [...article.querySelectorAll(".diagram")];
+  const run = ++generation;
+  const blocks = [...article.querySelectorAll(".diagram[data-line]")];
   if (!blocks.length) return;
   await load("diagram.js");
+  if (run !== generation) return;
   const style = getComputedStyle(root);
   const probe = document.createElement("span");
   article.append(probe);
@@ -96,32 +118,39 @@ async function drawDiagrams() {
 
   const font = style.getPropertyValue("--font");
   const size = Math.round(parseFloat(style.fontSize) * 0.85);
+  const used = new Map();
   for (const block of blocks) {
     const source = (block.source ??= block.textContent);
     const key = JSON.stringify([source, colors, font, size]);
     try {
-      if (!drawn.has(key)) drawn.set(key, await window.renderDiagram(source, colors, font, size));
+      const svg = drawn.get(key) ?? used.get(key) ?? await window.renderDiagram(source, colors, font, size);
+      if (run !== generation) return;
+      used.set(key, svg);
       const figure = document.createElement("div");
       figure.className = "diagram drawn";
       figure.dataset.line = block.dataset.line;
       figure.source = source;
-      figure.innerHTML = drawn.get(key);
+      figure.innerHTML = svg;
       block.replaceWith(figure);
     } catch (error) {
+      if (run !== generation) return;
       block.title = String(error.message ?? error);
       block.classList.add("failed");
     }
   }
-  scrollToPosition(held);
+  drawn = used;
+  afterDrawing();
 }
 
 // ---- Reading position ----
 
 // A position is a source line plus how far into that block the top edge is, so
 // it survives a different font size, window width or edits further down.
+const blocks = () => [...article.querySelectorAll("[data-line]")].filter((el) => !el.closest(".footnotes") && Number.isFinite(Number(el.dataset.line)));
+
 function currentPosition() {
   let best = null;
-  for (const el of article.querySelectorAll("[data-line]")) {
+  for (const el of blocks()) {
     const box = el.getBoundingClientRect();
     if (box.top > 1) break;
     best = { line: Number(el.dataset.line), into: Math.min(1, -box.top / (box.height || 1)) };
@@ -132,7 +161,7 @@ function currentPosition() {
 function scrollToPosition(p) {
   if (!p) return;
   let target = null;
-  for (const el of article.querySelectorAll("[data-line]")) {
+  for (const el of blocks()) {
     if (Number(el.dataset.line) > p.line) break;
     target = el;
   }
@@ -140,29 +169,30 @@ function scrollToPosition(p) {
   const box = target.getBoundingClientRect();
   const into = Number(target.dataset.line) === p.line ? p.into : 0;
   window.scrollTo(0, window.scrollY + box.top + box.height * into);
+  placed = window.scrollY;
 }
 
-// Images arrive late and push the text down: keep holding the position until
-// the reader moves.
+// Images and diagrams arrive late and push the text around, and a file may be
+// half written for a moment: keep holding the position until the reader moves,
+// that is, until the page scrolls to somewhere it was not put.
 let held = null;
+let placed = 0;
 function hold(p) {
   held = p;
   scrollToPosition(p);
 }
 article.addEventListener("load", () => scrollToPosition(held), true);
-for (const type of ["wheel", "keydown", "pointerdown"]) {
-  window.addEventListener(type, () => (held = null), { passive: true });
-}
-window.addEventListener("resize", () => scrollToPosition(held ?? resizeAnchor));
+window.addEventListener("resize", () => hold(held ?? lastPosition));
 
-let resizeAnchor = null;
+let lastPosition = null;
 let scrollTimer = 0;
 window.addEventListener("scroll", () => {
+  if (Math.abs(window.scrollY - placed) > 2) held = null;
   clearTimeout(scrollTimer);
   scrollTimer = setTimeout(() => {
-    resizeAnchor = currentPosition();
-    post({ type: "position", position: resizeAnchor });
-  }, 120);
+    lastPosition = held ?? currentPosition();
+    post({ type: "position", position: lastPosition });
+  }, 50);
 }, { passive: true });
 
 // ---- Links ----
@@ -172,11 +202,15 @@ document.addEventListener("click", (event) => {
   if (!link) return;
   event.preventDefault();
   const href = link.getAttribute("href");
-  if (!href.startsWith("#")) return post({ type: "link", href });
-  let id = href.slice(1);
-  try { id = decodeURIComponent(id); } catch {}
-  document.getElementById(id)?.scrollIntoView();
+  if (href.startsWith("#")) goTo(href.slice(1)); else post({ type: "link", href });
 });
+
+// Headings carry their name in data-id: as a real id, names like "title" would
+// be removed by DOMPurify or clash with parts of the app.
+function goTo(fragment) {
+  const name = CSS.escape(decode(fragment));
+  if (name) article.querySelector(`[data-id="${name}"], [id="${name}"], a[name="${name}"]`)?.scrollIntoView();
+}
 
 // ---- Find ----
 
@@ -185,16 +219,19 @@ let matches = [];
 let current = -1;
 
 function findRanges(query) {
-  const needle = query.toLowerCase();
+  // "İ" is the one letter that grows when lowercased and would shift the rest.
+  const fold = (s) => s.replaceAll("İ", "I").toLowerCase();
+  const needle = fold(query);
   const ranges = [];
   let block = null, nodes = [], text = "";
   const flush = () => {
-    const hay = text.toLowerCase();
+    const hay = fold(text);
     if (hay.length === text.length) {
+      // Matches come in order, so each search goes on from the last node.
+      let at = 0;
       const locate = (offset, end) => {
-        for (const n of nodes) {
-          if (offset < n.start + n.node.length || (end && offset === n.start + n.node.length)) return [n.node, offset - n.start];
-        }
+        while (offset > nodes[at].start + nodes[at].node.length || (!end && offset === nodes[at].start + nodes[at].node.length)) at++;
+        return [nodes[at].node, offset - nodes[at].start];
       };
       for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + needle.length)) {
         const range = new Range();
@@ -219,12 +256,12 @@ function findRanges(query) {
   return ranges;
 }
 
-function search(jump = true) {
+function search(jump = true, keep = -1) {
   const query = findInput.value;
   matches = query ? findRanges(query) : [];
   CSS.highlights.set("found", new Highlight(...matches));
   const below = matches.findIndex((r) => r.getBoundingClientRect().top >= 0);
-  current = matches.length ? Math.max(0, below) : -1;
+  current = !matches.length ? -1 : keep >= 0 ? Math.min(keep, matches.length - 1) : Math.max(0, below);
   showMatch(jump);
 }
 
@@ -234,7 +271,6 @@ function showMatch(jump) {
   findCount.textContent = findInput.value ? `${current + 1}/${matches.length}` : "";
   if (!range || !jump) return;
   range.startContainer.parentElement.closest("details:not([open])")?.setAttribute("open", "");
-  held = null;
   const box = range.getBoundingClientRect();
   if (box.top < 60 || box.bottom > innerHeight - 60) window.scrollBy(0, box.top - innerHeight / 3);
 }
@@ -267,6 +303,7 @@ window.addEventListener("keydown", (e) => {
 
 window.yomu = {
   render,
+  goTo,
   style(css) {
     const anchor = held ?? currentPosition();
     if (vars.textContent === css) return;
@@ -283,6 +320,14 @@ window.yomu = {
     findInput.focus();
     findInput.select();
     if (findInput.value) search();
+  },
+  // Shift-Return: the editor opens at the line being read. In the find field
+  // the same key goes back to the previous match.
+  edit() {
+    if (document.activeElement === findInput) return step(-1);
+    const selected = getSelection().rangeCount && !getSelection().isCollapsed ? getSelection().getRangeAt(0).startContainer.parentElement.closest("[data-line]") : null;
+    const visible = blocks().find((el) => el.getBoundingClientRect().bottom > 10 && !el.querySelector("[data-line]"));
+    post({ type: "edit", line: Number((selected ?? visible)?.dataset.line) || 0 });
   },
   findStep(delta) {
     if (findBar.hidden) this.find(); else step(delta);

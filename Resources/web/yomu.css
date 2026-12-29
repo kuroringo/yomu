@@ -14,7 +14,7 @@
 body { margin: 0; }
 ::selection { background: var(--selection-bg); color: var(--selection-fg); }
 
-#document {
+body > #document {
   max-width: calc(var(--width) + 4em);
   margin: 0 auto;
   padding: 1.6em 2em 5em;
@@ -23,7 +23,7 @@ body { margin: 0; }
   text-autospace: normal;
   hanging-punctuation: allow-end;
 }
-#document > :first-child { margin-top: 0; }
+body > #document > :first-child { margin-top: 0; }
 
 p, ul, ol, dl, blockquote, pre, .table, details { margin: 0 0 1em; }
 h1, h2, h3, h4, h5, h6 { margin: 1.7em 0 .6em; line-height: 1.35; font-weight: 700; text-wrap: pretty; }
@@ -118,10 +118,10 @@ sup { line-height: 0; }
 
 ::highlight(found) { background-color: color-mix(in srgb, var(--yellow) 32%, var(--bg)); }
 ::highlight(current) { background-color: var(--yellow); color: var(--bg); }
-#find, #notice { position: fixed; right: 1.2em; font-size: 14px; line-height: 1.5; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
-#find { top: .8em; display: flex; align-items: center; gap: .6em; padding: .35em .7em; }
-#find[hidden], #notice[hidden] { display: none; }
-#find input { width: 15em; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
-#find input::placeholder { color: var(--faint); }
-#find span { min-width: 3em; text-align: right; color: var(--muted); }
-#notice { bottom: 1.2em; max-width: 40em; padding: .5em .9em; white-space: pre-line; border-color: var(--yellow); }
+body > #find, body > #notice { position: fixed; right: 1.2em; font-size: 14px; line-height: 1.5; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / .25); }
+body > #find { top: .8em; display: flex; align-items: center; gap: .6em; padding: .35em .7em; }
+body > #find[hidden], body > #notice[hidden] { display: none; }
+body > #find input { width: 15em; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+body > #find input::placeholder { color: var(--faint); }
+body > #find span { min-width: 3em; text-align: right; color: var(--muted); }
+body > #notice { bottom: 1.2em; max-width: 40em; padding: .5em .9em; white-space: pre-line; border-color: var(--yellow); }

@@ -4,11 +4,18 @@
 const CJK = /[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]/;
 const withoutText = (tex) => tex.replace(/\\(?:text|mbox|mathrm|textbf|operatorname)\*?\{[^{}]*\}/g, "");
 
-// "$100と$200" and "$HOMEと$PATH" are prose: real formulas keep Japanese in \text{}.
-const isProse = (tex) => CJK.test(withoutText(tex)) || tex.includes("`");
+// "$100と$200", "$5 or 5$" and "$HOMEと$PATH" are prose: real formulas keep
+// Japanese in \text{}, and words come with some mathematical sign.
+const SIGN = /[\\^_=<>+*|]/;
+const isProse = (tex) => {
+  const rest = withoutText(tex);
+  if (CJK.test(rest) || /`|\]\(/.test(tex)) return true;
+  return !SIGN.test(rest) && (/[A-Za-z]{2,}[\s,.]+[A-Za-z]{2,}/.test(rest) || (/^\s*\d/.test(rest) && /[A-Za-z]{2,}/.test(rest)));
+};
 
-// "\[1\]" and "\(注\)" are also how Markdown writes literal brackets.
-const looksLikeMath = (tex) => !isProse(tex) && (/[\\^_=<>+*/|-]/.test(tex) || /^\s*[A-Za-z]'*\s*$/.test(tex));
+// "\[1\]", "\[RFC-2119\]" and "\(注\)" are also how Markdown writes literal brackets.
+const looksLikeMath = (tex, display) =>
+  !isProse(tex) && (SIGN.test(tex) || (!display && /[A-Za-z]/.test(tex) && !/[A-Za-z]{2}|[^\w\s'()/,-]/.test(tex)));
 
 export function mathSyntax(md) {
   const element = (tag, tex, display) =>
@@ -31,15 +38,20 @@ export function mathSyntax(md) {
     else if (src.startsWith("\\[", pos)) [open, close, display] = ["\\[", "\\]", true];
     else return false;
 
+    // Remember where the next closing mark is, so that many opening marks
+    // without one do not each search the whole text.
     const start = pos + open.length;
-    let end = src.indexOf(close, start);
+    const next = (state.mathClose ??= {});
+    let end = next[close]?.from <= start && (next[close].at < 0 || next[close].at >= start) ? next[close].at : src.indexOf(close, start);
+    next[close] = { from: start, at: end };
     while (end > 0 && close[0] === "$" && src[end - 1] === "\\") end = src.indexOf(close, end + 1);
     if (end <= start || end >= posMax) return false;
     const tex = src.slice(start, end);
     if (open === "$") {
       const before = src[pos - 1] ?? "", after = src[end + 1] ?? "";
       if (/[\w$\\]/.test(before) || /\w/.test(after) || /^\s|\s$/.test(tex) || isProse(tex)) return false;
-    } else if (open === "$$" ? isProse(tex) : !looksLikeMath(tex)) return false;
+      if (/[({]/.test(after) && tex[0] === after) return false; // ${A}/${B}, $(a)/$(b)
+    } else if (open === "$$" ? isProse(tex) : !looksLikeMath(tex, display)) return false;
 
     if (!silent) push(state, tex, display);
     state.pos = end + close.length;
@@ -56,16 +68,17 @@ export function mathSyntax(md) {
     const parts = [];
     let next = startLine;
     let text = first.slice(2);
+    const lastLine = Math.min(endLine, startLine + 200);
     for (;;) {
-      if (text.endsWith(close)) { parts.push(text.slice(0, -2)); break; }
+      if (text.endsWith(close) && text.indexOf(close) === text.length - 2) { parts.push(text.slice(0, -2)); break; }
       if (text.includes(close)) return false; // text follows: leave it to the inline rule
       parts.push(text);
-      if (++next >= endLine || state.sCount[next] < state.blkIndent) return false;
+      if (++next >= lastLine || state.sCount[next] < state.blkIndent) return false;
       text = line(next);
       if (!text) return false;
     }
     const tex = parts.join("\n");
-    if (!tex.trim() || (close === "$$" ? isProse(tex) : !looksLikeMath(tex))) return false;
+    if (!tex.trim() || (close === "$$" ? isProse(tex) : !looksLikeMath(tex, true))) return false;
     if (silent) return true;
     const token = state.push("math_block", "math", 0);
     token.block = true;

@@ -10,6 +10,7 @@ enum WindowMemory {
     /// Quitting tears windows down (and leaves full screen); that is not the
     /// state to remember.
     static func freeze() { frozen = true }
+    static func resume() { frozen = false }
 
     static var saved: WindowPlacement? {
         UserDefaults.standard.dictionary(forKey: key).flatMap(WindowPlacement.init(dictionary:))
