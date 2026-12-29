@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 170" font-family="'BIZ UDGothic','Hiragino Sans',sans-serif" font-size="19">
+  <rect width="840" height="170" rx="8" fill="#1e2132"/>
+  <g fill="none" stroke-width="2">
+    <rect x="30" y="45" width="200" height="80" rx="8" stroke="#84a0c6"/>
+    <rect x="320" y="45" width="200" height="80" rx="8" stroke="#b4be82"/>
+    <rect x="610" y="45" width="200" height="80" rx="8" stroke="#e2a478"/>
+    <path d="M238 85h66m-10-7 10 7-10 7M528 85h66m-10-7 10 7-10 7" stroke="#6b7089"/>
+  </g>
+  <g fill="#c6c8d1" text-anchor="middle">
+    <text x="130" y="92">エディタで書く</text>
+    <text x="420" y="92">保存する</text>
+    <text x="710" y="92">Yomu が更新</text>
+  </g>
+</svg>

@@ -1,43 +1,113 @@
-# Yomu
+<div align="center">
+<img src="docs/icon.png" alt="" width="112">
 
-Mac 専用の Markdown ビュアー。読むだけのアプリで、編集はしない。
+# Yomu（読む）
 
-「余分な機能がないこと」が仕様。機能を足す前に、本当に要るかを疑う。
+Markdown を読むだけの、Mac 用アプリ
+</div>
+
+![Yomu で Markdown の文書を開いたところ](docs/screenshot.png)
+
+*English: a read-only Markdown viewer for macOS, tuned for Japanese text. It has no editor. Settings live in one text file that uses Ghostty's syntax, key names and themes, and the window reopens the way you left it. The interface is in Japanese. [MIT License](LICENSE).*
+
+編集も、書き出しも、フォルダ一覧もありません。
+`.md` を開いて、読んで、閉じる。そのためだけのアプリです。
 
 ## できること
 
-- Markdown（GitHub 形式）の表示。表、チェックリスト、脚注、コードの色分け、手元の画像
-- 前回の大きさ・位置・最大化・全画面で開く。ファイルごとに読んでいた位置から再開する
-- ファイルが保存されたら表示を更新する
-- 検索（⌘F、次 ⌘G、前 ⇧⌘G）、文字の大きさ（⌘+ ⌘- ⌘0）
-- 二つ目以降のファイルはタブで開く
+- Markdown（GitHub 形式）を表示する。表、チェックリスト、脚注、コードの色分け、手元の画像と SVG に対応
+- 前回の大きさ・位置・最大化・全画面のまま開く
+- ファイルごとに、前回読んでいた位置から開く
+- ファイルが保存されたら、読んでいる位置を保ったまま表示を更新する
+- 日本語の文書を自然に組む。禁則処理のほか、文の途中の改行で空白が入らない、`**「強調」**` が正しく太字になる、など
 
-数式、Mermaid、書き出し、目次、フォルダ一覧はない。
+| 操作 | 動き |
+|---|---|
+| ⌘O | 開く（ウインドウへのドロップでも開く） |
+| ⌘F、⌘G、⇧⌘G | 検索、次へ、前へ |
+| ⌘+、⌘-、⌘0 | 文字を大きく、小さく、元に戻す |
+| ⌘, | 設定ファイルを開く |
+
+二つ目以降のファイルはタブで開きます。
+
+数式、Mermaid、GitHub の `> [!NOTE]`、Obsidian の `[[リンク]]` には対応していません。
+
+## 入れ方
+
+配布用のアプリは、まだ用意していません。自分でビルドします。必要なものは macOS 15 以降と Xcode です（動作を確かめたのは、macOS 27 の Apple Silicon だけです）。
+
+```sh
+git clone https://github.com/kuroringo/yomu.git
+cd yomu
+scripts/build.sh --install
+```
+
+`/Applications/Yomu.app` に入ります。`.md` をいつも Yomu で開くには、Finder で `.md` を選んで ⌘I を押し、「このアプリケーションで開く」で Yomu を選んで「すべてを変更」を押します。
 
 ## 設定
 
-`~/.config/yomu/config`（⌘, で開く）。書式と項目名は Ghostty に合わせてあり、保存すると反映される。間違いは画面の右下に行番号つきで出る。項目の一覧は `Resources/config`。
+設定は `~/.config/yomu/config` にまとめます。書き方と項目名は [Ghostty](https://ghostty.org) に合わせてあり、保存するとすぐ反映されます。間違いがあれば、画面の右下に行番号つきで出ます。
 
-- `theme` は Ghostty のテーマ名をそのまま使う。探す順は `~/.config/yomu/themes`、`~/.config/ghostty/themes`、アプリ内（Iceberg のみ）、Ghostty.app
-- `adjust-cell-height` は Ghostty と同じく、書体本来の行の高さに足す割合
-- `window-width` / `window-height` の単位はポイント（Ghostty は文字数）
+```
+font-family = UDEV Gothic NF
+font-size = 20
+adjust-cell-height = 20%
+theme = Iceberg Dark
+```
 
-## 作り
+| 項目 | 初期値 | 意味 |
+|---|---|---|
+| `font-family` | システムの書体 | 複数行書くと、上から順に使えるものを使う |
+| `font-family-code` | `font-family` と同じ | コードの書体 |
+| `font-size` | `18` | 文字の大きさ |
+| `font-thicken` | `false` | 文字を少し太らせる |
+| `adjust-cell-height` | `40%` | 行の高さ。書体本来の高さに足す割合 |
+| `content-width` | `840` | 本文の幅 |
+| `theme` | `light:Iceberg Light,dark:Iceberg Dark` | 配色。一つだけ書くと、いつもその配色になる |
+| `background`、`foreground`、`palette` など | テーマの色 | テーマの色を一部だけ変える |
+| `window-save-state` | `always` | `always` は前回の状態で、`never` は下の3行の指定で開く |
+| `window-width`、`window-height` | なし | 開くときの大きさ。単位はポイント（Ghostty は文字数） |
+| `maximize` | `false` | 最大化して開く |
+| `fullscreen` | `false` | 全画面で開く |
+| `remote-images` | `false` | Web 上の画像を読み込む |
+
+配色は、Ghostty のテーマファイルをそのまま読みます。次の順に探します。
+
+1. `~/.config/yomu/themes/`
+2. `~/.config/ghostty/themes/`
+3. Yomu に入っているもの（Iceberg Dark と Iceberg Light）
+4. `/Applications/Ghostty.app` に入っているもの
+
+Ghostty が入っていなくても使えます。
+
+## 安全のために
+
+Yomu は、開いた文書を信用しない前提で扱います。
+
+- 文書に含まれる HTML は無害化し、スクリプトは動かしません。
+- Web 上の画像は、初期設定では読み込みません。画像の URL を通じて、開いたことや文書の中身が外に伝わるのを防ぐためです。
+- 文書のリンクから手元のファイルを実行することはありません。文書以外は Finder で場所を示すだけです。
+- 利用状況の送信や、更新の確認のための通信はしません。
+
+## 開発
 
 | 場所 | 役割 |
 |---|---|
-| `web/markdown.js` | Markdown から HTML への変換（markdown-it、highlight.js） |
-| `web/main.js` | 画面側。無害化（DOMPurify）、読書位置、リンク、検索 |
-| `Resources/web/` | HTML、CSS と、`web/` を束ねた `yomu.js`（生成物） |
-| `Sources/YomuCore/` | 設定・配色・ウインドウ配置の計算。画面に依存せず、テストがある |
 | `Sources/Yomu/` | アプリ本体（AppKit、WKWebView） |
-
-文書は信用しない前提で扱う。HTML は無害化し、CSP でスクリプトと通信を止める。Web 上の画像は `remote-images = true` のときだけ読む。文書のリンクから手元のファイルを実行することはなく、文書以外は Finder で示すだけ。
-
-## ビルド
+| `Sources/YomuCore/` | 設定・配色・ウインドウ配置の計算。画面に依存せず、テストがある |
+| `web/markdown.js` | Markdown から HTML への変換 |
+| `web/main.js` | 表示側。無害化、読書位置、リンク、検索 |
+| `Resources/web/yomu.js` | `web/` を束ねた生成物。直接は直さない |
 
 ```sh
-scripts/build.sh            # テスト、ビルド、署名 → build/Yomu.app
-scripts/build.sh --install  # /Applications にも入れる（Yomu は終了しておく）
+scripts/build.sh               # テスト、ビルド、署名 → build/Yomu.app
 swift scripts/make-icon.swift  # アイコンを描き直す
 ```
+
+`web/` を直すときだけ Node.js が要ります。署名には、キーチェーンにある Developer ID を使います。なければ、その Mac だけで動く簡易な署名になります。
+
+不具合の報告は歓迎します。一方で、「余分な機能がないこと」が Yomu の仕様なので、機能の追加はほとんどお受けできません。
+
+## ライセンス
+
+[MIT License](LICENSE)。同梱しているほかの方のソフトウェアと配色の著作権表示は、[THIRD-PARTY-NOTICES.txt](Resources/THIRD-PARTY-NOTICES.txt) にあります。アイコンの文字には BIZ UD明朝（SIL Open Font License）を使っています。

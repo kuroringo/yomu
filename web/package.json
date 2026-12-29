@@ -1,9 +1,10 @@
 {
   "name": "yomu-web",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "esbuild main.js --bundle --minify --format=iife --target=safari18 --legal-comments=eof --outfile=../Resources/web/yomu.js"
+    "build": "node build.js"
   },
   "dependencies": {
     "dompurify": "3.5.2",

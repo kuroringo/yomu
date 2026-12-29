@@ -50,7 +50,7 @@ li::marker { color: var(--cyan); }
   appearance: none;
   font-size: 1em;
   width: .85em; height: .85em;
-  margin: 0 .5em 0 -1.35em;
+  margin: 0 0 0 -1.35em;
   vertical-align: -.06em;
   border: 1.5px solid var(--faint);
   border-radius: 3px;
