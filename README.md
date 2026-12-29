@@ -8,11 +8,11 @@ Markdown を読むだけの、Mac 用アプリ
 
 ![Yomu で Markdown の文書を開いたところ](docs/screenshot.png)
 
-*English: Yomu ("to read") is a read-only Markdown viewer for macOS, tuned for Japanese text. Since I started working with frontier LLMs, more and more of what I read and write with them is Markdown. I looked for a simple viewer just for reading, but most came with editing, exporting and more, and I did not find the bare minimum I was after. So I made Yomu. It cares about three things: reading in the font and colors you like, reopening the same window where you left off, and refreshing when the file changes. There is no editor. Settings live in one text file that uses Ghostty's syntax, key names and themes. The interface is in Japanese. [MIT License](LICENSE).*
+*English: Yomu ("to read") is a read-only Markdown viewer for macOS, tuned for Japanese text. Since I started working with AI, more and more of what I read and write is Markdown. I looked for a simple viewer just for reading, but most came with editing, exporting and more, and I did not find the bare minimum I was after. So I made Yomu. It cares about three things: reading in the font and colors you like, reopening the same window where you left off, and refreshing when the file changes. There is no editor. Settings live in one text file that uses Ghostty's syntax, key names and themes. The interface is in Japanese. [MIT License](LICENSE).*
 
 ## 作った理由
 
-フロンティア LLM を使うようになって、Markdown で文章をやり取りすることが増えました。
+AI を使うようになって、Markdown で文章をやり取りすることが増えました。
 そこで、読むことだけに絞ったシンプルなビュアーを探しました。
 けれども多くは編集や書き出しまで備えた多機能なもので、求めている必要最小限のものは見つかりませんでした。
 そのために作ったのが Yomu です。
