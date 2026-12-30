@@ -138,6 +138,10 @@ TEAM_ID=… scripts/release.sh   # 配布版を作り、Apple の公証を受け
 
 不具合の報告は歓迎します。一方で、「余分な機能がないこと」が Yomu の仕様なので、機能の追加はほとんどお受けできません。
 
+## 応援
+
+Yomu は無料で、機能の制限もありません。気に入ったら、[GitHub Sponsors](https://github.com/sponsors/kuroringo) から応援していただけるとうれしいです。
+
 ## ライセンス
 
 [MIT License](LICENSE)。同梱しているほかの方のソフトウェアと配色の著作権表示は、[THIRD-PARTY-NOTICES.txt](Resources/THIRD-PARTY-NOTICES.txt) にあります。
